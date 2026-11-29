@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#1f5fbf">
+<title>Körjournal</title>
+<style>
+:root{--bg:#f4f5f7;--fg:#1c2330;--mut:#6b7587;--card:#fff;--line:#dfe3ea;--pri:#1f5fbf;--priT:#fff;--w:#eaf2ff;--warn:#fff6e0;--warnL:#f0d48a;--red:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#14171d;--fg:#e8ebf1;--mut:#9aa3b5;--card:#1d222b;--line:#323a48;--pri:#5b9bff;--priT:#0b1220;--w:#1b2a42;--warn:#3a3016;--warnL:#6b5a22;--red:#ff7a6b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}#fileStatus{font-size:13px;color:var(--mut);flex:1;min-width:200px}
+nav{display:flex;gap:2px;padding:0 12px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;background:none;color:var(--mut);padding:11px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--pri);border-color:var(--pri);font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:14px}
+.bar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:0 0 10px}.bar.end{margin-top:14px;align-items:center}.bar.sel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;align-items:center}.dim{opacity:.55}
+.grow{flex:1}label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}label.chk{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--fg)}
+input,select,.btn{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 9px}
+input[type=checkbox]{padding:0;width:auto}
+.btn{cursor:pointer}.btn.pri{background:var(--pri);color:var(--priT);border-color:var(--pri);font-weight:600}.btn.s{padding:4px 9px;font-size:13px}.btn.danger{color:var(--red);border-color:var(--red)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table.grid{border-collapse:collapse;width:100%}.grid th,.grid td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.grid th{font-size:12px;color:var(--mut);font-weight:600;background:var(--bg);position:sticky;top:0}.grid tbody tr[data-id]:hover{background:var(--w)}.grid td[data-a]{cursor:pointer}tr.bad td:first-child{box-shadow:inset 4px 0 var(--red)}tr.bad{background:color-mix(in srgb,var(--red) 8%,transparent)}.issues{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:8px}.iss{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.iss .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.printblock{display:none}
+.ro{padding:7px 9px;border:1px dashed var(--line);border-radius:7px;background:var(--bg);color:var(--mut);cursor:not-allowed;user-select:none;min-height:34px}
+tr.clk:hover{background:var(--w)}.grid th.sortable{cursor:pointer;user-select:none;white-space:nowrap}.grid th.sortable:hover{color:var(--pri)}.pager{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;align-items:center}.btn:disabled{opacity:.4;cursor:default}
+.grid tfoot td{font-weight:700}.r{text-align:right!important}.c{text-align:center!important}small,.muted{color:var(--mut)}small{font-size:12px}
+tr.w td:first-child{box-shadow:inset 3px 0 var(--pri)}.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg)}.tag.Arbete{background:var(--w);color:var(--pri)}.miss{color:var(--red);font-size:12px}
+.warn{background:var(--warn);border:1px solid var(--warnL);border-radius:8px;padding:10px 14px;margin-bottom:12px}.warn ul{margin:6px 0 0 18px;padding:0}.note{padding:20px;text-align:center;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:6px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card small{display:block}.card b{font-size:22px;display:block;margin:2px 0}.card span{font-size:13px;color:var(--mut)}
+.bars{display:flex;height:12px;background:var(--bg);border-radius:6px;overflow:hidden}.bw{background:var(--pri);display:block}.bp{background:#8aa4c8;display:block}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 8px}
+h3{margin:18px 0 8px;font-size:15px}.paper{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}.paper.pad h3:first-child{margin-top:0}.paper h2{margin:0 0 10px}
+table.meta{width:100%;border-collapse:collapse;margin-bottom:6px}.meta td,.meta th{padding:4px 8px;border:1px solid var(--line);text-align:left}.meta tr td:nth-child(odd):not(:only-child){color:var(--mut);font-size:13px}.meta.sm{width:auto;min-width:380px}.meta.sm td:first-child{color:var(--fg)!important;font-size:inherit!important}.tot td{font-weight:700}
+.rep th,.rep td{font-size:12.5px;border:1px solid var(--line)}.rep.sm{width:auto}.sign{display:flex;gap:60px;margin-top:50px}.sign div{flex:1;border-top:1px solid var(--fg);padding-top:4px;font-size:12px;color:var(--mut)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);padding:18px;width:min(620px,94vw)}dialog::backdrop{background:#0008}dialog h3{margin:0 0 12px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fg .w2{grid-column:span 2}.fg input,.fg select{width:100%}.calc{font-size:15px;padding:4px 0}.yr{display:flex;gap:6px;margin:5px 0}.yr input{width:100%}.yr .y{width:70px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:#222;color:#fff;padding:10px 16px;border-radius:8px;transition:.25s;z-index:99;max-width:90vw}#toast.show{transform:translateX(-50%)}
+img.th{height:34px;width:34px;object-fit:cover;border-radius:5px;margin-right:4px;cursor:zoom-in;border:1px solid var(--line)}.ths{white-space:nowrap}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.slot{border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}.slot .pv{height:110px;display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:6px;overflow:hidden}.slot .pv img{max-width:100%;max-height:100%}.slot .up{display:inline-block;text-align:center;flex-direction:row}
+
+.phb{break-inside:avoid;margin:10px 0}.phb figure{display:inline-block;margin:6px 10px 0 0;vertical-align:top}.phb img{max-height:230px;max-width:100%;border:1px solid var(--line)}.phb figcaption{font-size:11px;color:var(--mut)}
+
+#viewer{padding:0;background:#000;border:0;width:min(98vw,1500px);max-width:98vw;height:auto;max-height:98vh;max-height:98dvh;overflow:hidden;color:#eee;border-radius:10px}
+#viewer .vtop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;font-size:14px}
+#viewer .vimg{display:flex;justify-content:center;background:#000}
+#viewer img{display:block;width:100%;height:auto;max-height:calc(98vh - 104px);max-height:calc(98dvh - 104px);object-fit:contain;cursor:zoom-out}
+#viewer .vnav{display:flex;gap:10px;justify-content:center;padding:8px}
+.pbtns{display:flex;gap:6px;flex-wrap:wrap}.pbtns .btn{flex:1;text-align:center;white-space:nowrap}
+.stack td .v{display:inline}
+@media(max-width:760px){
+ body{font-size:16px}header{padding:8px 10px;gap:8px}header h1{font-size:16px}#fileStatus{font-size:12px;order:3;flex-basis:100%}
+ main{padding:8px}nav button{padding:11px 12px}
+ input,select{font-size:16px}.btn{min-height:42px}.btn.s{min-height:38px}
+ .bar{gap:8px}.bar label{flex:1 1 44%}.bar label input,.bar label select{width:100%}.bar label.chk{flex:1 1 100%}.bar .btn{flex:1 1 auto}
+ .pager{justify-content:center}.pager .grow{display:none}
+ .tw:has(.stack){border:0;background:none;overflow:visible}
+ .stack,.stack tbody,.stack tfoot{display:block;width:100%}.stack thead{display:none}
+ .stack tr{display:block;border:1px solid var(--line);border-radius:10px;margin:0 0 8px;padding:6px 12px;background:var(--card)}
+ .stack td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0!important;padding:4px 0!important;text-align:right!important}
+ .stack td::before{content:attr(data-label);color:var(--mut);font-size:12px;text-align:left;flex:0 0 34%}
+ .stack td[colspan]{display:block;text-align:center!important}.stack td[colspan]::before{content:none}
+ .stack tr.w{border-left:4px solid var(--pri)}.stack tr.bad{border-left:4px solid var(--red)}
+ .stack td:first-child{padding-top:0}.stack td br{display:none}.stack td small{margin-left:6px}.stack td .ths,.stack td.ths{justify-content:flex-start}
+ .stack tfoot tr{background:var(--bg)}
+ .paper{overflow-x:auto;padding:12px}.cards{grid-template-columns:1fr 1fr}.card b{font-size:18px}
+ dialog{width:100vw!important;max-width:100vw;height:100%;max-height:100%;border-radius:0;margin:0;border:0;overflow:auto;padding:14px}
+ .bar.end{position:sticky;bottom:-14px;background:var(--card);padding:10px 0;margin-top:10px}
+ #viewer{width:100vw!important;max-width:100vw;border-radius:0}
+ .slots{grid-template-columns:1fr}.slot .pv{height:130px}
+}
+@media(max-width:600px){.slots{grid-template-columns:1fr}}
+@media(max-width:600px){.fg{grid-template-columns:1fr}.fg .w2{grid-column:auto}}
+@media print{.paper.blocked{display:none!important}.printblock{display:block!important;font-size:18px;padding:30px}@page{size:A4 landscape;margin:10mm}body{background:#fff;color:#000}header,nav,.noprint,#toast{display:none!important}main{padding:0;max-width:none}.paper{border:0;padding:0;background:#fff}
+ :root{--card:#fff;--line:#999;--mut:#444;--fg:#000;--bg:#eee}.rep th,.rep td,.meta td,.meta th{border-color:#888!important;color:#000!important}.rep th{background:#eee!important;position:static}.rep tr{page-break-inside:avoid}.rep thead{display:table-header-group}h3{break-after:avoid}}
+</style></head><body>
+<header><h1>🚗 Körjournal</h1><div id="fileStatus"></div><button class="btn s pri" id="cloudBtn" data-a="cloudBtn" style="display:none"></button><button class="btn" id="reconnect" style="display:none"></button><button class="btn s" data-a="open">Öppna fil</button><button class="btn s pri" data-a="saveAs">Spara som…</button></header>
+<nav><button data-t="resor">Resor</button><button data-t="tank">Tankningar</button><button data-t="rapport">Rapport</button><button data-t="stat">Statistik</button><button data-t="bilar">Bilar</button><button data-t="data">Data &amp; fil</button></nav>
+<main id="main"></main><dialog id="dlg"></dialog><dialog id="viewer"></dialog><div id="toast"></div>
+<input type="file" id="mergeIn" accept=".json,application/json" hidden><input type="file" id="fuelIn" accept=".csv,text/csv" hidden><input type="file" id="csvIn" accept=".csv,text/csv" hidden><input type="file" id="fileIn" accept=".json,application/json" hidden>
+<script>
+// ===================== KÄRNA (ren logik) =====================
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const num = v => { if (v === null || v === undefined || v === '') return null; const n = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isNaN(n) ? null : n; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n, d = 1) => (n === null || n === undefined || isNaN(n)) ? '–' : Number(n).toLocaleString('sv-SE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const dateOf = s => (s || '').slice(0, 10);
+const timeOf = s => (s || '').slice(11, 16);
+
+// Körsträcka räknas ALLTID ut: mätarställning slut − mätarställning start (värdet från Volvo-filen används inte)
+const calcDist = t => (t.odoStart != null && t.odoEnd != null && t.odoEnd >= t.odoStart) ? Math.round((t.odoEnd - t.odoStart) * 10) / 10 : 0;
+const recalcDist = d => { d.trips.forEach(t => { t.dist = calcDist(t); }); return d; };
+function emptyDB() { return { version: 1, settings: { elpris: 0 }, cars: [], trips: [], fills: [] }; }
+function migrate(d) {
+  const x = Object.assign(emptyDB(), d || {});
+  x.settings = Object.assign({ elpris: 0 }, x.settings || {});
+  x.cars = x.cars || []; x.trips = x.trips || []; x.fills = x.fills || [];
+  return recalcDist(x); // gäller även gammal data
+}
+
+// Robust CSV-parser: semikolon, citattecken, CRLF, BOM
+function parseCSV(text, delim = ';') {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === delim) { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur); cur = ''; if (row.some(v => v !== '')) rows.push(row); row = [];
+    } else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); if (row.some(v => v !== '')) rows.push(row); }
+  return rows;
+}
+
+// Tolkar Volvo-appens export. Kolumner identifieras via rubriknamn.
+function volvoRowsToTrips(rows, carId) {
+  if (!rows.length) throw new Error('Filen är tom.');
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const find = (...keys) => head.findIndex(h => keys.some(k => h.startsWith(k)));
+  const ix = {
+    cat: find('kategori'), start: find('startade'), odoS: find('mätarställning start'), from: find('startposition'),
+    end: find('stannade'), odoE: find('mätarställning slut'), to: find('slutdestination'), time: find('tid'),
+    dist: find('avstånd'), fuel: find('bränsleåtgång'), kwh: find('batteriförbrukning'), note: find('anteckningar')
+  };
+  if (ix.start < 0 || ix.odoS < 0 || ix.odoE < 0) throw new Error('Det här ser inte ut som en Volvo-export (rubrikerna Startade/Mätarställning saknas).');
+  const g = (r, i) => i >= 0 ? (r[i] ?? '').trim() : '';
+  return rows.slice(1).filter(r => g(r, ix.start)).map(r => {
+    const catRaw = g(r, ix.cat).toLowerCase();
+    return {
+      id: uid(), carId,
+      cat: /^(arb|tj|företag|work|business)/.test(catRaw) ? 'Arbete' : /^(priv|personal)/.test(catRaw) ? 'Privat' : '', catRaw: g(r, ix.cat),
+      start: g(r, ix.start), odoStart: num(g(r, ix.odoS)), from: g(r, ix.from),
+      end: g(r, ix.end), odoEnd: num(g(r, ix.odoE)), to: g(r, ix.to),
+      dist: calcDist({ odoStart: num(g(r, ix.odoS)), odoEnd: num(g(r, ix.odoE)) }), fuel: num(g(r, ix.fuel)) ?? 0, kwh: num(g(r, ix.kwh)) ?? 0,
+      purpose: '', visited: '', notes: g(r, ix.note), src: 'volvo'
+    };
+  });
+}
+const tripKey = t => [t.carId, t.start, t.odoStart, t.odoEnd].join('|');
+
+// Importera med dubblettskydd
+function importTrips(db, newTrips) {
+  const have = new Set(db.trips.map(tripKey)); let added = 0, dup = 0;
+  for (const t of newTrips) { if (have.has(tripKey(t))) dup++; else { db.trips.push(t); have.add(tripKey(t)); added++; } }
+  return { added, dup };
+}
+
+const inRange = (dstr, from, to) => (!from || dstr >= from) && (!to || dstr <= to);
+function selectTrips(db, carId, from, to) {
+  return db.trips.filter(t => (!carId || t.carId === carId) && inRange(dateOf(t.start), from, to))
+    .sort((a, b) => a.start.localeCompare(b.start) || (a.odoStart - b.odoStart));
+}
+function selectFills(db, carId, from, to) {
+  return db.fills.filter(f => (!carId || f.carId === carId) && inRange(f.date.slice(0, 10), from, to)).sort((a, b) => a.date.localeCompare(b.date));
+}
+const sum = (arr, f) => arr.reduce((s, x) => s + (f(x) || 0), 0);
+
+function avgPrice(db, carId, from, to) {
+  let f = selectFills(db, carId, from, to);
+  if (!f.length) f = selectFills(db, carId, null, null);
+  const L = sum(f, x => x.liters), C = sum(f, x => x.cost);
+  return L > 0 ? C / L : null;
+}
+
+function calcStats(db, carId, from, to) {
+  const trips = selectTrips(db, carId, from, to), fills = selectFills(db, carId, from, to);
+  const price = avgPrice(db, carId, from, to), el = db.settings.elpris || 0;
+  const by = cat => {
+    const t = trips.filter(x => x.cat === cat);
+    const km = sum(t, x => x.dist), l = sum(t, x => x.fuel), k = sum(t, x => x.kwh);
+    const fuelCost = price ? l * price : 0, elCost = k * el, cost = fuelCost + elCost;
+    return { n: t.length, km, l, k, fuelCost, elCost, lPer100: km > 0 ? l / km * 100 : null, kPer100: km > 0 ? k / km * 100 : null, cost, costPerKm: km > 0 ? cost / km : null };
+  };
+  const priv = by('Privat'), work = by('Arbete');
+  const all = { n: trips.length, km: priv.km + work.km, l: priv.l + work.l, k: priv.k + work.k, cost: priv.cost + work.cost, fuelCost: priv.fuelCost + work.fuelCost, elCost: priv.elCost + work.elCost };
+  all.lPer100 = all.km > 0 ? all.l / all.km * 100 : null; all.kPer100 = all.km > 0 ? all.k / all.km * 100 : null;
+  all.costPerKm = all.km > 0 ? all.cost / all.km : null;
+  const fl = { n: fills.length, liters: sum(fills, x => x.liters), cost: sum(fills, x => x.cost) };
+  fl.price = fl.liters > 0 ? fl.cost / fl.liters : null;
+  fl.costPerKm = all.km > 0 ? fl.cost / all.km : null;
+  const months = {};
+  for (const t of trips) { const m = dateOf(t.start).slice(0, 7); const o = months[m] ||= { m, priv: 0, work: 0, l: 0, k: 0, fillCost: 0, fillL: 0 }; (t.cat === 'Arbete' ? o.work += t.dist || 0 : o.priv += t.dist || 0); o.l += t.fuel || 0; o.k += t.kwh || 0; }
+  for (const f of fills) { const m = f.date.slice(0, 7); const o = months[m] ||= { m, priv: 0, work: 0, l: 0, k: 0, fillCost: 0, fillL: 0 }; o.fillCost += f.cost; o.fillL += f.liters; }
+  return { trips, fills, priv, work, all, fl, price, months: Object.values(months).sort((a, b) => a.m.localeCompare(b.m)) };
+}
+
+// Rapportunderlag: kontroller enligt Skatteverkets rekommendationer
+function buildReport(db, carId, from, to) {
+  const car = db.cars.find(c => c.id === carId) || {};
+  const trips = selectTrips(db, carId, from, to), fills = selectFills(db, carId, from, to);
+  const year = (from || dateOf(trips[0]?.start) || '').slice(0, 4);
+  const yr = (car.years || {})[year] || {};
+  const yearTrips = db.trips.filter(t => t.carId === carId && dateOf(t.start).slice(0, 4) === year);
+  const yStart = yr.start ?? (yearTrips.length ? Math.min(...yearTrips.map(t => t.odoStart)) : null);
+  const yEnd = yr.end ?? (yearTrips.length ? Math.max(...yearTrips.map(t => t.odoEnd)) : null);
+  const priv = trips.filter(t => t.cat !== 'Arbete'), work = trips.filter(t => t.cat === 'Arbete');
+  const km = { priv: sum(priv, t => t.dist), work: sum(work, t => t.dist) }; km.total = km.priv + km.work;
+  const missing = work.filter(t => !t.purpose || !t.visited);
+  const gaps = odoIssues(db, carId, from, to);
+  return {
+    car, trips, fills, year, km, nPriv: priv.length, nWork: work.length, missing, gaps,
+    yearStart: yStart, yearEnd: yEnd, yearStartDerived: yr.start == null, yearEndDerived: yr.end == null,
+    odoFrom: trips.length ? trips[0].odoStart : null, odoTo: trips.length ? trips[trips.length - 1].odoEnd : null
+  };
+}
+
+function reportCSV(rep, includePrivate) {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const H = ['Datum', 'Starttid', 'Sluttid', 'Mätarställning start (km)', 'Från adress', 'Mätarställning slut (km)', 'Till adress', 'Körd sträcka (km)', 'Typ', 'Ärende/syfte', 'Besökt person/företag', 'Förare', 'Reg.nr'];
+  const lines = [H.map(q).join(';')];
+  for (const t of rep.trips) {
+    if (!includePrivate && t.cat !== 'Arbete') continue;
+    lines.push([dateOf(t.start), timeOf(t.start), timeOf(t.end), t.odoStart, t.from, t.odoEnd, t.to, fmt(t.dist, 1), t.cat, t.purpose, t.visited, rep.car.driver || '', rep.car.reg || ''].map(v => typeof v === 'number' ? v : q(v)).join(';'));
+  }
+  return '\uFEFF' + lines.join('\r\n');
+}
+
+// Jämför bilens egen förbrukning (summerad från resorna) med faktiskt tankad mängd.
+// Metod "tank till tank": mellan två tankningar med full tank motsvarar det som tankades vid den andra
+// (plus ev. delvis tankningar emellan) det som förbrukats däremellan.
+function calcCompare(db, carId, from, to) {
+  const ids = carId ? [carId] : db.cars.map(c => c.id), rows = [];
+  for (const id of ids) {
+    const fl = db.fills.filter(f => f.carId === id).sort((a, b) => a.date.localeCompare(b.date));
+    const full = fl.filter(f => f.full !== false);
+    for (let i = 1; i < full.length; i++) {
+      const A = full[i - 1], B = full[i];
+      if (!inRange(B.date.slice(0, 10), from, to)) continue;
+      const between = fl.filter(f => f.date > A.date && f.date <= B.date);
+      const tr = db.trips.filter(t => t.carId === id && t.start >= A.date && t.start < B.date);
+      const km = sum(tr, t => t.dist), carL = sum(tr, t => t.fuel), tankL = sum(between, f => f.liters), cost = sum(between, f => f.cost);
+      const odoKm = (A.odo != null && B.odo != null) ? B.odo - A.odo : null;
+      rows.push({ carId: id, A: A.date, B: B.date, km, carL, carK: sum(tr, t => t.kwh), tankL, cost, diff: tankL - carL,
+        diffPct: carL > 0 ? (tankL - carL) / carL * 100 : null, carPer100: km > 0 ? carL / km * 100 : null, tankPer100: km > 0 ? tankL / km * 100 : null,
+        costPerKm: km > 0 ? cost / km : null, odoKm, incomplete: odoKm != null && odoKm > km * 1.05 + 2 });
+    }
+  }
+  rows.sort((a, b) => a.B.localeCompare(b.B));
+  const t = { n: rows.length, km: sum(rows, r => r.km), carL: sum(rows, r => r.carL), tankL: sum(rows, r => r.tankL), cost: sum(rows, r => r.cost) };
+  t.diff = t.tankL - t.carL; t.diffPct = t.carL > 0 ? t.diff / t.carL * 100 : null;
+  t.carPer100 = t.km > 0 ? t.carL / t.km * 100 : null; t.tankPer100 = t.km > 0 ? t.tankL / t.km * 100 : null; t.costPerKm = t.km > 0 ? t.cost / t.km : null;
+  return { rows, tot: t };
+}
+
+// ===== Import av tankningar från kortföretagets transaktionsfil =====
+function numSE(v) {
+  if (v === null || v === undefined) return null; let s = String(v).trim().replace(/\s|\u00a0/g, '');
+  if (s === '') return null; if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, ''); // 1.234,56
+  return num(s);
+}
+function parseAnyDate(s) {
+  s = (s || '').trim(); let m;
+  if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/))) return `${m[1]}-${m[2]}-${m[3]} ${String(m[4] ?? 12).padStart(2, '0')}:${m[5] ?? '00'}`;
+  if ((m = s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})(?:\s+(\d{1,2}):(\d{2}))?/))) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')} ${String(m[4] ?? 12).padStart(2, '0')}:${m[5] ?? '00'}`;
+  return null;
+}
+const normReg = s => String(s || '').toUpperCase().replace(/[^A-Z0-9ÅÄÖ]/g, '');
+function parseFuelCSV(text, cars) {
+  const first = text.replace(/^\uFEFF/, '').split(/\r?\n/)[0] || '';
+  const delim = [';', '\t', ','].map(d => [d, first.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = parseCSV(text, delim); if (rows.length < 2) throw new Error('Filen innehåller inga transaktioner.');
+  const head = rows[0].map(h => h.replace(/^\uFEFF/, '').trim().toLowerCase());
+  const find = (...k) => head.findIndex(h => k.some(x => h.startsWith(x)));
+  const ix = { date: find('datum'), station: find('station'), prod: find('produkt'), vol: find('volym'), tot: find('total'), unit: find('enhet'), holder: find('kortinnehavare'), status: find('status') };
+  if (ix.date < 0 || ix.vol < 0 || ix.tot < 0 || ix.unit < 0) throw new Error('Det här ser inte ut som transaktionsfilen (rubrikerna Datum, Volym, Total och Enhet behövs). Hittade: ' + rows[0].join(', '));
+  const g = (r, i) => i >= 0 ? (r[i] ?? '').trim() : '';
+  const out = { fills: [], skippedUnit: [], skippedInvalid: 0, total: rows.length - 1 };
+  for (const r of rows.slice(1)) {
+    const unit = g(r, ix.unit).toLowerCase();
+    if (!/^(l|ltr|liter|litre)$/.test(unit) && !unit.startsWith('lit')) { out.skippedUnit.push({ prod: g(r, ix.prod), unit: g(r, ix.unit) }); continue; }
+    const date = parseAnyDate(g(r, ix.date)), liters = numSE(g(r, ix.vol)), cost = numSE(g(r, ix.tot));
+    if (!date || !(liters > 0) || cost === null || cost <= 0) { out.skippedInvalid++; continue; }
+    const info = g(r, ix.holder);
+    const car = (cars || []).find(c => normReg(c.reg).length >= 4 && normReg(info).includes(normReg(c.reg)));
+    out.fills.push({ date, liters, cost, station: g(r, ix.station), product: g(r, ix.prod), status: g(r, ix.status), carId: car ? car.id : '', holder: info });
+  }
+  return out;
+}
+const sameFill = (a, b) => a.carId === b.carId && a.date.slice(0, 10) === b.date.slice(0, 10) && Math.abs(a.liters - b.liters) < 0.015 && Math.abs(a.cost - b.cost) < 0.015;
+
+// ===== Kontroll av mätarställning: slutet på en resa ska vara lika med starten på nästa =====
+function odoIssues(db, carId, from, to) {
+  const out = [], ids = carId ? [carId] : db.cars.map(c => c.id);
+  for (const id of ids) {
+    const ts = db.trips.filter(t => t.carId === id).sort((a, b) => a.start.localeCompare(b.start) || ((a.odoStart ?? 0) - (b.odoStart ?? 0)));
+    ts.forEach((t, i) => {
+      if (!inRange(dateOf(t.start), from, to)) return;
+      if (t.odoStart == null || t.odoEnd == null) { out.push({ kind: 'missing', carId: id, next: t, prev: null, diff: null }); return; }
+      if (t.odoEnd < t.odoStart) out.push({ kind: 'neg', carId: id, next: t, prev: null, diff: t.odoEnd - t.odoStart });
+      const p = ts[i - 1];
+      if (p && p.odoEnd != null && Math.abs(t.odoStart - p.odoEnd) > 0.05) out.push({ kind: t.odoStart > p.odoEnd ? 'gap' : 'back', carId: id, next: t, prev: p, diff: t.odoStart - p.odoEnd });
+    });
+  }
+  return out;
+}
+function issueText(x) {
+  const w = t => `${t.start}`;
+  if (x.kind === 'missing') return `Resan ${w(x.next)} saknar mätarställning vid start eller slut.`;
+  if (x.kind === 'neg') return `Resan ${w(x.next)}: mätarställningen vid slut (${x.next.odoEnd}) är lägre än vid start (${x.next.odoStart}).`;
+  if (x.kind === 'gap') return `Mätarställningen hoppar ${fmt(x.diff, 0)} km: resan ${w(x.prev)} slutar på ${x.prev.odoEnd} km men nästa resa ${w(x.next)} startar på ${x.next.odoStart} km. Det saknas en resa, eller så är en mätarställning fel.`;
+  return `Mätarställningen går bakåt/överlappar ${fmt(-x.diff, 0)} km: resan ${w(x.prev)} slutar på ${x.prev.odoEnd} km men nästa resa ${w(x.next)} startar på ${x.next.odoStart} km.`;
+}
+
+// ===== Slå ihop data från en annan enhet (t.ex. mobilen) utan att skriva över =====
+function mergeDB(db, otherRaw) {
+  const other = migrate(JSON.parse(JSON.stringify(otherRaw))), res = { cars: 0, trips: 0, fills: 0, updated: 0, dupTrips: 0 }, map = {};
+  for (const c of other.cars) {
+    const ex = db.cars.find(x => x.id === c.id) || db.cars.find(x => normReg(x.reg) && normReg(x.reg) === normReg(c.reg));
+    if (ex) map[c.id] = ex.id; else { db.cars.push(c); map[c.id] = c.id; res.cars++; }
+  }
+  const have = new Set(db.trips.map(tripKey));
+  for (const t of other.trips) { t.carId = map[t.carId] || t.carId; if (have.has(tripKey(t))) { res.dupTrips++; continue; } db.trips.push(t); have.add(tripKey(t)); res.trips++; }
+  for (const f of other.fills) {
+    f.carId = map[f.carId] || f.carId;
+    const ex = db.fills.find(x => x.id === f.id) || db.fills.find(x => sameFill(x, f));
+    if (!ex) { db.fills.push(f); res.fills++; continue; }
+    let upd = false;
+    if (ex.odo == null && f.odo != null) { ex.odo = f.odo; upd = true; }
+    if (!ex.note && f.note) { ex.note = f.note; upd = true; }
+    ex.photos = ex.photos || {};
+    for (const k of Object.keys(f.photos || {})) if (!ex.photos[k]) { ex.photos[k] = f.photos[k]; upd = true; }
+    if (upd) res.updated++;
+  }
+  recalcDist(db); return res;
+}
+// ===================== ONEDRIVE-SYNK (Microsoft Graph, OAuth med PKCE) =====================
+// Läser/skriver korjournal.json i appmappen (Apps/<appens namn>) i användarens OneDrive.
+// Programmet fungerar alltid lokalt först; synken lägger bara till/hämtar ändringar.
+const CLOUD_KEY = 'kj-cloud', AUTH_KEY = 'kj-auth';
+const SCOPES = 'Files.ReadWrite.AppFolder offline_access';
+const AUTH = 'https://login.microsoftonline.com/consumers/oauth2/v2.0';
+const GRAPH = 'https://graph.microsoft.com/v1.0/me/drive/special/approot:/korjournal.json';
+const cloud = Object.assign({ clientId: '', access: '', refresh: '', exp: 0, etag: null, dirty: false, last: 0 },
+  (() => { try { return JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}'); } catch { return {}; } })());
+Object.assign(cloud, { ver: 0, busy: false, again: false, status: '', msg: '', timer: null });
+const saveCloud = () => { try { const { clientId, access, refresh, exp, etag, dirty, last } = cloud; localStorage.setItem(CLOUD_KEY, JSON.stringify({ clientId, access, refresh, exp, etag, dirty, last })); } catch { } };
+const cloudAvailable = () => /^https?:$/.test(location.protocol);
+const cloudSignedIn = () => !!(cloud.refresh || cloud.access);
+const redirectUri = () => location.origin + location.pathname.replace(/index\.html$/, '');
+const hasData = d => !!(d.cars.length || d.trips.length || d.fills.length);
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function pkce() {
+  const v = b64u(crypto.getRandomValues(new Uint8Array(48)));
+  return { v, ch: b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))) };
+}
+const authErr = () => Object.assign(new Error('Inloggningen har gått ut – logga in igen.'), { auth: true });
+
+async function tokenRequest(params) {
+  const r = await fetch(AUTH + '/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: cloud.clientId, scope: SCOPES, ...params }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error_description || j.error || 'HTTP ' + r.status), { code: j.error || 'http_' + r.status });
+  cloud.access = j.access_token; if (j.refresh_token) cloud.refresh = j.refresh_token; cloud.exp = Date.now() + (j.expires_in || 3600) * 1000; saveCloud();
+}
+async function cloudLogin() {
+  if (!cloud.clientId) return toast('Fyll i klient-ID först (se guiden).');
+  const { v, ch } = await pkce(), state = b64u(crypto.getRandomValues(new Uint8Array(12)));
+  localStorage.setItem(AUTH_KEY, JSON.stringify({ v, state, t: Date.now() }));
+  location.href = AUTH + '/authorize?' + new URLSearchParams({ client_id: cloud.clientId, response_type: 'code', redirect_uri: redirectUri(), response_mode: 'query', scope: SCOPES, state, code_challenge: ch, code_challenge_method: 'S256', prompt: 'select_account' });
+}
+async function cloudHandleRedirect() {
+  const p = new URLSearchParams(location.search); if (!p.has('code') && !p.has('error')) return false;
+  const clean = () => history.replaceState(null, '', redirectUri());
+  if (p.has('error')) { cloud.msg = p.get('error_description') || p.get('error'); clean(); toast('Inloggningen misslyckades: ' + cloud.msg); return false; }
+  let a = null; try { a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch { }
+  localStorage.removeItem(AUTH_KEY); const code = p.get('code'), st = p.get('state'); clean();
+  if (!a || a.state !== st) { toast('Inloggningen kunde inte verifieras – försök igen.'); return false; }
+  try { await tokenRequest({ grant_type: 'authorization_code', code, redirect_uri: redirectUri(), code_verifier: a.v }); toast('Inloggad på OneDrive.'); return true; }
+  catch (e) { toast('Inloggningen misslyckades: ' + e.message); return false; }
+}
+function cloudLogout() { Object.assign(cloud, { access: '', refresh: '', exp: 0, etag: null, dirty: false, status: '', msg: '' }); saveCloud(); setStatus(); updateCloudBtn(); render(); toast('Utloggad. Din data finns kvar i den här webbläsaren.'); }
+async function cloudToken(force) {
+  if (!force && cloud.access && Date.now() < cloud.exp - 60000) return cloud.access;
+  if (!cloud.refresh) throw authErr();
+  try { await tokenRequest({ grant_type: 'refresh_token', refresh_token: cloud.refresh }); return cloud.access; }
+  catch (e) { if (e.code) { cloud.access = ''; cloud.refresh = ''; cloud.exp = 0; saveCloud(); throw authErr(); } throw e; }
+}
+async function gfetch(url, opts = {}) {
+  const go = async force => fetch(url, { ...opts, headers: { ...(opts.headers || {}), Authorization: 'Bearer ' + await cloudToken(force) } });
+  let r = await go(false); if (r.status === 401) r = await go(true); return r;
+}
+async function cloudMeta() { const r = await gfetch(GRAPH); if (r.status === 404) return null; if (!r.ok) throw new Error('OneDrive svarade ' + r.status); return r.json(); }
+async function cloudDownload(meta) {
+  const url = meta['@microsoft.graph.downloadUrl'], r = url ? await fetch(url) : await gfetch(GRAPH + ':/content');
+  if (!r.ok) throw new Error('Kunde inte hämta filen (' + r.status + ')'); return JSON.parse(await r.text());
+}
+async function cloudPush(v) {
+  const headers = { 'Content-Type': 'application/json' }; if (cloud.etag) headers['If-Match'] = cloud.etag;
+  const r = await gfetch(GRAPH + ':/content', { method: 'PUT', headers, body: JSON.stringify(db) });
+  if (r.status === 412 || (r.status === 404 && cloud.etag)) { cloud.etag = r.status === 404 ? null : (cloud.etag || '') + '#stale'; cloud.again = true; return; } // någon annan har ändrat – hämta och slå ihop
+  if (!r.ok) throw new Error('Kunde inte spara till OneDrive (' + r.status + ')');
+  const item = await r.json(); cloud.etag = item.eTag; cloud.dirty = cloud.ver !== v; if (cloud.dirty) cloud.again = true;
+}
+function setCloud(status, msg = '') { cloud.status = status; cloud.msg = msg; setStatus(); updateCloudBtn(); }
+async function cloudSync() {
+  if (!cloudAvailable() || !cloudSignedIn()) return;
+  if (cloud.busy) { cloud.again = true; return; }
+  cloud.busy = true; setCloud('syncing');
+  try {
+    let guard = 0;
+    do {
+      cloud.again = false; const v = cloud.ver, meta = await cloudMeta();
+      if (!meta) { cloud.etag = null; if (hasData(db)) await cloudPush(v); else cloud.dirty = false; }
+      else {
+        const localChanged = cloud.dirty || (cloud.etag == null && hasData(db));
+        if (meta.eTag === cloud.etag) { if (cloud.dirty) await cloudPush(v); }
+        else if (!localChanged) { const remote = await cloudDownload(meta); db = migrate(remote); cloud.etag = meta.eTag; cloud.dirty = false; cacheLocal(); init2(); }
+        else {
+          const remote = await cloudDownload(meta), r = mergeDB(db, remote); cloud.etag = meta.eTag; cloud.ver++; cacheLocal();
+          toast(`Slog ihop ändringar från OneDrive: ${r.trips} resor, ${r.fills} tankningar och ${r.updated} kompletterade tankningar.`);
+          await cloudPush(cloud.ver); init2();
+        }
+      }
+    } while (cloud.again && ++guard < 5);
+    cloud.last = Date.now(); setCloud('ok');
+  } catch (e) {
+    if (e.auth) setCloud('signedout', e.message); else if (e instanceof TypeError || !navigator.onLine) setCloud('offline', 'Ingen anslutning – synkar när du är online igen.'); else setCloud('error', e.message);
+  } finally { cloud.busy = false; saveCloud(); setStatus(); updateCloudBtn(); }
+}
+function cloudMarkDirty() {
+  cloud.ver++; cloud.dirty = true; saveCloud();
+  if (cloudAvailable() && cloudSignedIn()) { clearTimeout(cloud.timer); cloud.timer = setTimeout(cloudSync, 1500); }
+}
+const cloudTime = () => cloud.last ? new Date(cloud.last).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }) : '–';
+function cloudStatusHTML() {
+  if (!cloudAvailable() || !cloud.clientId) return '';
+  if (!cloudSignedIn()) return `☁️ Ej inloggad på OneDrive – <b>tryck “☁ Logga in”</b>. Data sparas lokalt tills dess.${cloud.dirty ? ' (osynkade ändringar väntar)' : ''}`;
+  const m = { syncing: '🔄 Synkar med OneDrive…', ok: `☁️ OneDrive: synkad ✓ kl ${cloudTime()}`, offline: '📴 ' + cloud.msg, error: '⚠️ OneDrive-fel: ' + esc(cloud.msg), signedout: '🔒 ' + esc(cloud.msg), '': `☁️ OneDrive: inloggad${cloud.dirty ? ' – osynkade ändringar' : ''}` };
+  return m[cloud.status] ?? m[''];
+}
+function updateCloudBtn() {
+  const b = document.querySelector('#cloudBtn'); if (!b) return;
+  if (!cloudAvailable()) { b.style.display = 'none'; return; }
+  b.style.display = ''; b.textContent = !cloud.clientId ? '☁ OneDrive' : !cloudSignedIn() ? '☁ Logga in' : cloud.status === 'syncing' ? '🔄 Synkar…' : '☁ Synka';
+}
+function cloudSectionHTML() {
+  return `<h3>☁️ OneDrive-synk</h3>
+  <p>Programmet kan läsa och skriva <b>korjournal.json</b> i en särskild appmapp i din OneDrive (<i>Apps/Körjournal</i>) – inget annat i din OneDrive är åtkomligt. Se guiden för engångsinställningen.</p>
+  <label>Klient-ID (Application ID från Azure)<input id="cloudClient" value="${esc(cloud.clientId)}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <p class="muted">Omdirigerings-URI att ange i Azure (måste vara exakt likadan): <b style="user-select:all;word-break:break-all">${esc(redirectUri())}</b></p>
+  <div class="bar">${cloudSignedIn() ? `<button class="btn pri" data-a="cloudSync">🔄 Synka nu</button><button class="btn" data-a="cloudLogout">Logga ut</button>` : `<button class="btn pri" data-a="cloudLogin" ${cloud.clientId ? '' : 'disabled'}>☁ Logga in med Microsoft</button>`}</div>
+  <p class="muted">${cloudStatusHTML() || 'Fyll i klient-ID för att komma igång.'}${cloud.status === 'error' || cloud.status === 'signedout' ? '' : ''}</p>
+  <p class="muted">Du behöver logga in på nytt ungefär en gång per dygn (Microsofts regel för webbappar). Ändringar du gör däremellan, även utan nät, sparas lokalt och synkas efter inloggning.</p>
+  <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">`;
+}
+function setupPWA() {
+  const add = (tag, attrs) => { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); document.head.appendChild(e); };
+  add('link', { rel: 'manifest', href: 'manifest.webmanifest' }); add('link', { rel: 'apple-touch-icon', href: 'icon-180.png' });
+  add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }); add('meta', { name: 'mobile-web-app-capable', content: 'yes' });
+  add('meta', { name: 'apple-mobile-web-app-title', content: 'Körjournal' });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+}
+async function cloudBoot() {
+  if (!cloudAvailable()) return; setupPWA(); updateCloudBtn();
+  const back = await cloudHandleRedirect(); if (back) ui.tab = 'data';
+  setStatus(); render();
+  if (cloudSignedIn()) cloudSync();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cloudSignedIn()) cloudSync(); });
+  window.addEventListener('online', () => { if (cloudSignedIn()) cloudSync(); });
+}
+// ===================== LAGRING (webbläsare + fil i OneDrive) =====================
+let db = emptyDB(), fileHandle = null, fileName = '', dirty = false, saveTimer = null;
+const hasFS = 'showOpenFilePicker' in window;
+const idb = () => new Promise((res, rej) => { const r = indexedDB.open('korjournal', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const idbGet = async k => { try { const d = await idb(); return await new Promise(r => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch { return null; } };
+const idbSet = async (k, v) => { try { const d = await idb(); d.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch { } };
+
+function cacheLocal() { idbSet('db', db); }
+function changed() {
+  recalcDist(db); cacheLocal(); cloudMarkDirty(); dirty = true; setStatus();
+  if (fileHandle) { clearTimeout(saveTimer); saveTimer = setTimeout(writeToFile, 600); }
+}
+async function writeToFile() {
+  try { const w = await fileHandle.createWritable(); await w.write(JSON.stringify(db, null, 1)); await w.close(); dirty = false; }
+  catch (e) { toast('Kunde inte spara till filen: ' + e.message); }
+  setStatus();
+}
+function setStatus() {
+  const el = $('#fileStatus'); if (!el) return;
+  const ch = cloudStatusHTML(); if (ch) { el.innerHTML = ch; const rc0 = $('#reconnect'); if (rc0) rc0.style.display = 'none'; return; }
+  if (fileHandle) el.innerHTML = `💾 Sparas automatiskt i <b>${esc(fileName)}</b> ${dirty ? '(sparar…)' : '✓'}`;
+  else el.innerHTML = hasFS ? `⚠️ Ingen fil vald – data finns bara i den här webbläsaren. <b>Välj “Spara som…” och lägg filen i din OneDrive-mapp.</b>`
+    : `📱 Datan sparas i den här webbläsaren. För OneDrive: <b>Data &amp; fil → Dela/spara kopia</b>.`;
+  const rc = $('#reconnect'); if (rc) rc.style.display = (!fileHandle && pendingHandle) ? '' : 'none';
+}
+let pendingHandle = null;
+async function pickOpen() {
+  if (!hasFS) return $('#fileIn').click();
+  try {
+    const [h] = await showOpenFilePicker({ types: [{ description: 'Körjournal', accept: { 'application/json': ['.json'] } }] });
+    await loadHandle(h);
+  } catch (e) { if (e.name !== 'AbortError') toast(e.message); }
+}
+async function loadHandle(h) {
+  const f = await h.getFile(); db = migrate(JSON.parse(await f.text()));
+  fileHandle = h; fileName = h.name; pendingHandle = null; await idbSet('handle', h); cacheLocal(); dirty = false; cloudMarkDirty(); init2(); toast('Öppnade ' + h.name);
+}
+async function pickSaveAs() {
+  if (!hasFS) return shareBackup();
+  try {
+    const h = await showSaveFilePicker({ suggestedName: 'korjournal.json', types: [{ description: 'Körjournal', accept: { 'application/json': ['.json'] } }] });
+    fileHandle = h; fileName = h.name; await idbSet('handle', h); await writeToFile(); toast('Sparat i ' + h.name);
+  } catch (e) { if (e.name !== 'AbortError') toast(e.message); }
+}
+async function reconnect() {
+  try { if ((await pendingHandle.requestPermission({ mode: 'readwrite' })) === 'granted') await loadHandle(pendingHandle); } catch (e) { toast(e.message); }
+}
+function download(name, text, type = 'application/json') {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function shareBackup() {
+  const name = 'korjournal-' + new Date().toISOString().slice(0, 10) + '.json', file = new File([JSON.stringify(db)], name, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Körjournal' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  downloadBackup();
+}
+const downloadBackup = () => download('korjournal-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(db, null, 1));
+
+// ===================== UI-HJÄLP =====================
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 3500); }
+const ui = { tab: 'resor', carId: '', from: '', to: '', cat: '', q: '', onlyMissing: false, page: 0, pageSize: 100, sortKey: 'date', sortDir: 'desc', selected: new Set(), repPrivate: true, repPhotos: false, noPhotos: false, onlyOdo: false, returnToCheck: false, fq: '', fFull: '', fNoOdo: false, fpage: 0, fsize: 100, fsk: 'date', fsd: 'desc' };
+const MONTHS = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
+const monthName = m => MONTHS[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
+const carName = id => { const c = db.cars.find(c => c.id === id); return c ? `${c.name} (${c.reg})` : '(okänd bil)'; };
+const carOpts = (sel, all) => (all ? `<option value="">Alla bilar</option>` : '') + db.cars.map(c => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)} – ${esc(c.reg)}</option>`).join('');
+const today = () => new Date().toISOString().slice(0, 10);
+function setMonth(ym) { const [y, m] = ym.split('-').map(Number); ui.from = ym + '-01'; ui.to = ym + '-' + String(new Date(y, m, 0).getDate()).padStart(2, '0'); }
+function prevMonthOf(ym) { let [y, m] = ym.split('-').map(Number); m--; if (m < 1) { m = 12; y--; } return y + '-' + String(m).padStart(2, '0'); }
+
+// ===================== VYER =====================
+function periodBar() {
+  const last = db.trips.map(t => dateOf(t.start).slice(0, 7)).sort().pop();
+  const months = [...new Set(db.trips.map(t => dateOf(t.start).slice(0, 7)))].sort().reverse();
+  return `<div class="bar noprint">
+    <label>Bil <select id="fCar">${carOpts(ui.carId, true)}</select></label>
+    <label>Från <input type="date" id="fFrom" value="${ui.from}"></label>
+    <label>Till <input type="date" id="fTo" value="${ui.to}"></label>
+    <label>Snabbval <select id="fMonth"><option value="">Månad…</option>${months.map(m => `<option value="${m}">${monthName(m)}</option>`).join('')}<option value="all">Allt</option></select></label>
+  </div>`;
+}
+
+function filteredTrips() {
+  let trips = selectTrips(db, ui.carId, ui.from, ui.to);
+  if (ui.cat) trips = trips.filter(t => t.cat === ui.cat);
+  if (ui.onlyMissing) trips = trips.filter(t => t.cat === 'Arbete' && (!t.purpose || !t.visited));
+  if (ui.q) { const q = ui.q.toLowerCase(); trips = trips.filter(t => [t.from, t.to, t.purpose, t.visited, t.notes].join(' ').toLowerCase().includes(q)); }
+  if (ui.onlyOdo) { const bad = new Set(odoIssues(db, ui.carId).map(x => x.next.id)); trips = trips.filter(t => bad.has(t.id)); }
+  return trips;
+}
+const SORTKEYS = { date: t => t.start, km: t => t.dist || 0, odo: t => t.odoStart || 0, cat: t => t.cat };
+function sortedTrips(trips) {
+  const f = SORTKEYS[ui.sortKey] || SORTKEYS.date, dir = ui.sortDir === 'asc' ? 1 : -1;
+  return trips.slice().sort((a, b) => { const x = f(a), y = f(b); const c = x < y ? -1 : x > y ? 1 : (a.start.localeCompare(b.start) || (a.odoStart - b.odoStart)); return dir * c; });
+}
+function pager(n, pages, from, to) {
+  const p = ui.page;
+  return `<div class="bar noprint pager"><span class="muted">${n ? `Visar ${from}–${to} av ${n}` : 'Inga resor'}</span><span class="grow"></span>
+    <label class="chk">Rader per sida <select id="fSize">${[25, 50, 100, 200, 500].map(s => `<option ${s === ui.pageSize ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+    <button class="btn s" data-a="page" data-v="0" ${p <= 0 ? 'disabled' : ''}>« Första</button><button class="btn s" data-a="page" data-v="${p - 1}" ${p <= 0 ? 'disabled' : ''}>‹ Föregående</button>
+    <span>Sida <input id="fPage" type="number" min="1" max="${pages}" value="${p + 1}" style="width:68px;padding:4px 6px"> av ${pages}</span>
+    <button class="btn s" data-a="page" data-v="${p + 1}" ${p >= pages - 1 ? 'disabled' : ''}>Nästa ›</button><button class="btn s" data-a="page" data-v="${pages - 1}" ${p >= pages - 1 ? 'disabled' : ''}>Sista »</button></div>`;
+}
+function viewResor() {
+  const trips = sortedTrips(filteredTrips()), n = trips.length;
+  const pages = Math.max(1, Math.ceil(n / ui.pageSize)); ui.page = Math.min(Math.max(0, ui.page), pages - 1);
+  const shown = trips.slice(ui.page * ui.pageSize, (ui.page + 1) * ui.pageSize);
+  const km = sum(trips, t => t.dist);
+  const allSel = shown.length && shown.every(t => ui.selected.has(t.id));
+  const pg = pager(n, pages, n ? ui.page * ui.pageSize + 1 : 0, ui.page * ui.pageSize + shown.length);
+  const oi = odoIssues(db, ui.carId), badMap = new Map(oi.map(x => [x.next.id, x]));
+  const banner = oi.length ? `<div class="warn noprint"><b>⚠ ${oi.length} avvikelse${oi.length > 1 ? 'r' : ''} i mätarställningen.</b> Slutet på en resa ska vara samma som starten på nästa. Rätta dem – körjournalen kan inte skrivas ut förrän det stämmer.<br><button class="btn s" data-a="odoCheck" style="margin-top:6px">Visa och rätta avvikelserna</button></div>` : '';
+  const th = (k, label, cls = '') => `<th class="sortable ${cls}" data-a="sort" data-k="${k}">${label}${ui.sortKey === k ? (ui.sortDir === 'asc' ? ' ▲' : ' ▼') : ''}</th>`;
+  return `${periodBar()}
+  ${banner}
+  <div class="bar noprint">
+    <label>Typ <select id="fCat"><option value="">Alla</option><option ${ui.cat === 'Privat' ? 'selected' : ''}>Privat</option><option ${ui.cat === 'Arbete' ? 'selected' : ''}>Arbete</option></select></label>
+    <label>Sök <input id="fQ" value="${esc(ui.q)}" placeholder="adress, ärende…"></label>
+    <label>Sortera <select id="fSort">${[['date|desc', 'Datum: nyast först'], ['date|asc', 'Datum: äldst först'], ['km|desc', 'Km: högst först'], ['km|asc', 'Km: lägst först'], ['odo|desc', 'Mätarställning: högst först'], ['odo|asc', 'Mätarställning: lägst först']].map(([v, l]) => `<option value="${v}" ${v === ui.sortKey + '|' + ui.sortDir ? 'selected' : ''}>${l}</option>`).join('')}${['cat'].includes(ui.sortKey) ? `<option selected>Typ</option>` : ''}</select></label>
+    <label class="chk"><input type="checkbox" id="fOdo" ${ui.onlyOdo ? 'checked' : ''}> Bara avvikelser i mätarställning</label>
+    <label class="chk"><input type="checkbox" id="fMissing" ${ui.onlyMissing ? 'checked' : ''}> Arbete som saknar ärende/besökt</label>
+    <span class="grow"></span>
+    <button class="btn" data-a="newTrip">+ Ny resa</button>
+    <button class="btn" data-a="importCsv">⬆ Importera Volvo-CSV</button>
+  </div>
+  <div class="bar noprint sel ${ui.selected.size ? '' : 'dim'}">
+    <b>${ui.selected.size} valda</b>
+    <button class="btn s" data-a="bulkPurpose">Ange ärende/besökt…</button>
+    <button class="btn s" data-a="bulkCat" data-v="Arbete">Markera som Arbete</button>
+    <button class="btn s" data-a="bulkCat" data-v="Privat">Markera som Privat</button>
+    <button class="btn s danger" data-a="bulkDel">Ta bort</button>
+    <span class="grow"></span>${n > shown.length ? `<button class="btn s" data-a="selFiltered">Markera alla ${n} i urvalet</button>` : ''}<span class="muted">${n} resor · ${fmt(km, 1)} km totalt i urvalet</span>
+  </div>
+  ${pg}
+  <div class="tw"><table class="grid stack"><thead><tr><th><input type="checkbox" data-a="selAll" ${allSel ? 'checked' : ''}></th>${th('date', 'Datum')}<th>Bil</th><th>Från → Till</th>${th('odo', 'Mätare start', 'r')}${th('km', 'Km', 'r')}${th('cat', 'Typ')}<th>Ärende</th><th>Besökt</th></tr></thead><tbody>
+  ${shown.map(t => `<tr data-id="${t.id}" class="${t.cat === 'Arbete' ? 'w' : ''}${badMap.has(t.id) ? ' bad' : ''}"><td><input type="checkbox" data-sel="${t.id}" ${ui.selected.has(t.id) ? 'checked' : ''}></td>
+    <td data-a="editTrip" data-id="${t.id}">${dateOf(t.start)}<br><small>${timeOf(t.start)}–${timeOf(t.end)}</small></td>
+    <td data-a="editTrip" data-id="${t.id}"><small>${esc(db.cars.find(c => c.id === t.carId)?.reg || '?')}</small></td>
+    <td data-a="editTrip" data-id="${t.id}">${esc(t.from || '–')}<br><small>→ ${esc(t.to || '–')}</small></td>
+    <td class="r" data-a="editTrip" data-id="${t.id}">${badMap.has(t.id) ? '<span class="miss" title="' + esc(issueText(badMap.get(t.id))) + '">⚠ </span>' : ''}${t.odoStart ?? ''}</td><td class="r" data-a="editTrip" data-id="${t.id}">${fmt(t.dist, 1)}</td>
+    <td data-a="editTrip" data-id="${t.id}"><span class="tag ${t.cat}">${t.cat}</span></td>
+    <td data-a="editTrip" data-id="${t.id}">${esc(t.purpose) || (t.cat === 'Arbete' ? '<span class="miss">saknas</span>' : '')}</td>
+    <td data-a="editTrip" data-id="${t.id}">${esc(t.visited) || (t.cat === 'Arbete' ? '<span class="miss">saknas</span>' : '')}</td></tr>`).join('') || `<tr><td colspan="9" class="muted c">Inga resor i urvalet. Importera en Volvo-CSV eller lägg till en resa manuellt.</td></tr>`}
+  </tbody></table></div>
+  ${n > 15 ? pg.replace('id="fSize"', 'id="fSize2"').replace('id="fPage"', 'id="fPage2"') : ''}`;
+}
+
+function filteredFills() {
+  let f = selectFills(db, ui.carId, ui.from, ui.to);
+  if (ui.noPhotos) f = f.filter(x => !x.photos || !Object.keys(x.photos).length);
+  if (ui.fNoOdo) f = f.filter(x => x.odo == null);
+  if (ui.fFull === 'full') f = f.filter(x => x.full !== false); else if (ui.fFull === 'part') f = f.filter(x => x.full === false);
+  if (ui.fq) { const q = ui.fq.toLowerCase(); f = f.filter(x => [x.note, db.cars.find(c => c.id === x.carId)?.reg].join(' ').toLowerCase().includes(q)); }
+  return f;
+}
+const FSORT = { date: f => f.date, liters: f => f.liters, cost: f => f.cost, ppl: f => f.cost / f.liters, odo: f => f.odo ?? -1 };
+function sortedFills(list) {
+  const k = FSORT[ui.fsk] || FSORT.date, dir = ui.fsd === 'asc' ? 1 : -1;
+  return list.slice().sort((a, b) => { const x = k(a), y = k(b); return dir * (x < y ? -1 : x > y ? 1 : a.date.localeCompare(b.date)); });
+}
+function fpager(n, pages, from, to, sfx = '') {
+  const p = ui.fpage;
+  return `<div class="bar noprint pager"><span class="muted">${n ? `Visar ${from}–${to} av ${n}` : 'Inga tankningar'}</span><span class="grow"></span>
+    <label class="chk">Rader per sida <select id="fnSize${sfx}">${[25, 50, 100, 200, 500].map(s => `<option ${s === ui.fsize ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+    <button class="btn s" data-a="fpage" data-v="0" ${p <= 0 ? 'disabled' : ''}>« Första</button><button class="btn s" data-a="fpage" data-v="${p - 1}" ${p <= 0 ? 'disabled' : ''}>‹ Föregående</button>
+    <span>Sida <input id="fnPage${sfx}" type="number" min="1" max="${pages}" value="${p + 1}" style="width:68px;padding:4px 6px"> av ${pages}</span>
+    <button class="btn s" data-a="fpage" data-v="${p + 1}" ${p >= pages - 1 ? 'disabled' : ''}>Nästa ›</button><button class="btn s" data-a="fpage" data-v="${pages - 1}" ${p >= pages - 1 ? 'disabled' : ''}>Sista »</button></div>`;
+}
+function viewTank() {
+  const fills = sortedFills(filteredFills()), n = fills.length;
+  const pages = Math.max(1, Math.ceil(n / ui.fsize)); ui.fpage = Math.min(Math.max(0, ui.fpage), pages - 1);
+  const shown = fills.slice(ui.fpage * ui.fsize, (ui.fpage + 1) * ui.fsize);
+  const L = sum(fills, f => f.liters), C = sum(fills, f => f.cost);
+  const pg = fpager(n, pages, n ? ui.fpage * ui.fsize + 1 : 0, ui.fpage * ui.fsize + shown.length);
+  const th = (k, label, cls = '') => `<th class="sortable ${cls}" data-a="fsort" data-k="${k}">${label}${ui.fsk === k ? (ui.fsd === 'asc' ? ' ▲' : ' ▼') : ''}</th>`;
+  const SO = [['date|desc', 'Datum: nyast först'], ['date|asc', 'Datum: äldst först'], ['liters|desc', 'Liter: flest först'], ['liters|asc', 'Liter: minst först'], ['cost|desc', 'Belopp: högst först'], ['cost|asc', 'Belopp: lägst först'], ['ppl|desc', 'Kr/liter: högst först'], ['ppl|asc', 'Kr/liter: lägst först'], ['odo|desc', 'Mätarställning: högst först'], ['odo|asc', 'Mätarställning: lägst först']];
+  return `${periodBar()}
+  <div class="bar noprint">
+    <label>Sök <input id="fnQ" value="${esc(ui.fq)}" placeholder="station, anteckning, reg.nr…"></label>
+    <label>Sortera <select id="fnSort">${SO.map(([v, l]) => `<option value="${v}" ${v === ui.fsk + '|' + ui.fsd ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label>Tankning <select id="fnFull"><option value="">Alla</option><option value="full" ${ui.fFull === 'full' ? 'selected' : ''}>Full tank</option><option value="part" ${ui.fFull === 'part' ? 'selected' : ''}>Delvis</option></select></label>
+    <label class="chk"><input type="checkbox" id="fNoPh" ${ui.noPhotos ? 'checked' : ''}> Utan bilder</label>
+    <label class="chk"><input type="checkbox" id="fnNoOdo" ${ui.fNoOdo ? 'checked' : ''}> Saknar mätarställning</label>
+    <span class="grow"></span><button class="btn" data-a="importFuel">⬆ Importera tankningar (CSV)</button><button class="btn pri" data-a="newFill">+ Registrera tankning</button></div>
+  ${pg}
+  <div class="tw"><table class="grid stack"><thead><tr>${th('date', 'Datum')}<th>Bil</th>${th('liters', 'Liter', 'r')}${th('cost', 'Totalt (kr)', 'r')}${th('ppl', 'Kr/liter', 'r')}${th('odo', 'Mätarställning', 'r')}<th>Anteckning</th><th>Bilder</th><th></th></tr></thead><tbody>
+  ${shown.map(f => `<tr class="clk"><td data-a="editFill" data-id="${f.id}">${f.date.slice(0, 10)}<br><small>${f.date.slice(11, 16)}${f.full === false ? ' · delvis' : ''}</small></td><td data-a="editFill" data-id="${f.id}"><small>${esc(db.cars.find(c => c.id === f.carId)?.reg || '?')}</small></td>
+   <td class="r" data-a="editFill" data-id="${f.id}">${fmt(f.liters, 2)}</td><td class="r" data-a="editFill" data-id="${f.id}">${fmt(f.cost, 2)}</td><td class="r" data-a="editFill" data-id="${f.id}"><b>${fmt(f.cost / f.liters, 2)}</b></td><td class="r" data-a="editFill" data-id="${f.id}">${f.odo ?? '<span class="miss">saknas</span>'}</td><td data-a="editFill" data-id="${f.id}">${esc(f.note)}</td><td class="ths">${photoThumbs(f)}${(f.photos && Object.keys(f.photos).length) ? '' : '<span class="muted">–</span>'}</td>
+   <td class="r"><button class="btn s" data-a="editFill" data-id="${f.id}">Ändra / 📷 bilder</button></td></tr>`).join('') || `<tr><td colspan="9" class="muted c">Inga tankningar i urvalet.</td></tr>`}
+  </tbody>${n ? `<tfoot><tr><td colspan="2">Summa (hela urvalet, ${n} st)</td><td class="r">${fmt(L, 2)}</td><td class="r">${fmt(C, 2)}</td><td class="r">${fmt(C / L, 2)}</td><td colspan="4"></td></tr></tfoot>` : ''}</table></div>
+  ${n > 15 ? fpager(n, pages, ui.fpage * ui.fsize + 1, ui.fpage * ui.fsize + shown.length, '2') : ''}`;
+}
+
+function viewRapport() {
+  if (!ui.carId) return `${periodBar()}<p class="note">Välj en bil ovan för att ta fram en körjournal – en journal gäller alltid en enskild bil.</p>`;
+  const r = buildReport(db, ui.carId, ui.from, ui.to), c = r.car;
+  const rows = r.trips.filter(t => ui.repPrivate || t.cat === 'Arbete');
+  const blocked = r.gaps.length > 0;
+  return `${periodBar()}
+  <div class="bar noprint"><label class="chk"><input type="checkbox" id="repPriv" ${ui.repPrivate ? 'checked' : ''}> Ta med privata resor i listan</label><label class="chk"><input type="checkbox" id="repPh" ${ui.repPhotos ? 'checked' : ''}> Bifoga tankningsbilder</label><span class="grow"></span>
+    <button class="btn" data-a="repCsv" ${blocked ? 'disabled title="Rätta mätarställningen först"' : ''}>⬇ Excel/CSV</button><button class="btn pri" data-a="print" ${blocked ? 'disabled title="Rätta mätarställningen först"' : ''}>🖨 Skriv ut / spara som PDF</button></div>
+  ${(r.missing.length || r.gaps.length || !c.driver || r.yearStartDerived) ? `<div class="warn noprint"><b>Kontrollera innan du skriver ut:</b><ul>
+    ${r.missing.length ? `<li>${r.missing.length} tjänsteresor saknar ärende/syfte eller besökt person/företag (Skatteverket vill ha dem för resor i tjänsten). <a href="#" data-a="goMissing">Visa dem</a></li>` : ''}
+    ${r.gaps.length ? `<li><b>${r.gaps.length} avvikelse${r.gaps.length > 1 ? 'r' : ''} i mätarställningen – rapporten kan inte skrivas ut eller exporteras förrän de är rättade.</b> Slutet på varje resa måste vara samma som starten på nästa. Första: ${esc(issueText(r.gaps[0]))} <button class="btn s" data-a="odoCheck">Visa och rätta</button></li>` : ''}
+    ${!c.driver ? `<li>Förarens namn saknas (fyll i under Bilar).</li>` : ''}
+    ${r.yearStartDerived ? `<li>Mätarställning vid årets början/slut ${r.year} är inte angiven – visar värden beräknade från första/sista resan i registret. Fyll i under Bilar.</li>` : ''}</ul></div>` : ''}
+  <div class="printblock">⛔ Journalen kan inte skrivas ut: mätarställningen har avvikelser som måste rättas först.</div>
+  <div id="report" class="paper${blocked ? ' blocked' : ''}">
+    <h2>Körjournal ${esc(fmtPeriod(ui.from, ui.to))}</h2>
+    <table class="meta"><tr><td>Fordon</td><td><b>${esc(c.name)}</b></td><td>Registreringsnummer</td><td><b>${esc(c.reg)}</b></td></tr>
+    <tr><td>Förare</td><td><b>${esc(c.driver || '–')}</b></td><td>Drivmedel</td><td>${esc(c.fuel || '–')}</td></tr>
+    <tr><td>Mätarställning vid årets början (${r.year})</td><td><b>${r.yearStart ?? '–'} km</b>${r.yearStartDerived && r.yearStart ? ' <small>(beräknad)</small>' : ''}</td><td>Mätarställning vid årets slut (${r.year})</td><td><b>${r.yearEnd ?? '–'} km</b>${r.yearEndDerived && r.yearEnd ? ' <small>(per senaste resa)</small>' : ''}</td></tr>
+    <tr><td>Mätarställning vid periodens början</td><td><b>${r.odoFrom ?? '–'} km</b></td><td>Mätarställning vid periodens slut</td><td><b>${r.odoTo ?? '–'} km</b></td></tr></table>
+    <h3>Sammanfattning</h3>
+    <table class="meta sm"><tr><th></th><th class="r">Antal resor</th><th class="r">Km</th><th class="r">Andel</th></tr>
+    <tr><td>Tjänsteresor (arbete)</td><td class="r">${r.nWork}</td><td class="r">${fmt(r.km.work, 1)}</td><td class="r">${fmt(r.km.total ? r.km.work / r.km.total * 100 : 0, 1)} %</td></tr>
+    <tr><td>Privata resor</td><td class="r">${r.nPriv}</td><td class="r">${fmt(r.km.priv, 1)}</td><td class="r">${fmt(r.km.total ? r.km.priv / r.km.total * 100 : 0, 1)} %</td></tr>
+    <tr class="tot"><td>Totalt</td><td class="r">${r.trips.length}</td><td class="r">${fmt(r.km.total, 1)}</td><td class="r">100 %</td></tr></table>
+    <h3>Resor</h3>
+    <table class="grid rep"><thead><tr><th>Datum</th><th class="r">Mätare start</th><th>Från (adress)</th><th class="r">Mätare slut</th><th>Till (adress)</th><th class="r">Km</th><th>Typ</th><th>Ärende / syfte</th><th>Besökt person / företag</th></tr></thead><tbody>
+    ${rows.map(t => `<tr><td>${dateOf(t.start)}<br><small>${timeOf(t.start)}–${timeOf(t.end)}</small></td><td class="r">${t.odoStart ?? ''}</td><td>${esc(t.from)}</td><td class="r">${t.odoEnd ?? ''}</td><td>${esc(t.to)}</td><td class="r">${fmt(t.dist, 1)}</td><td>${t.cat}</td><td>${esc(t.purpose)}</td><td>${esc(t.visited)}</td></tr>`).join('')}
+    </tbody></table>
+    ${r.fills.length ? `<h3>Tankningar</h3><table class="grid rep sm"><thead><tr><th>Datum</th><th class="r">Liter</th><th class="r">Kr/liter</th><th class="r">Belopp (kr)</th><th class="r">Mätarställning</th></tr></thead><tbody>
+      ${r.fills.map(f => `<tr><td>${f.date.slice(0, 16)}</td><td class="r">${fmt(f.liters, 2)}</td><td class="r">${fmt(f.cost / f.liters, 2)}</td><td class="r">${fmt(f.cost, 2)}</td><td class="r">${f.odo ?? ''}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${ui.repPhotos && r.fills.some(f => f.photos && Object.keys(f.photos).length) ? `<h3 style="break-before:page">Bilaga: bilder från tankningar</h3>${r.fills.filter(f => f.photos && Object.keys(f.photos).length).map(f => `<div class="phb"><b>${f.date.slice(0, 16)}</b> – ${fmt(f.liters, 2)} l, ${fmt(f.cost, 2)} kr${f.odo ? ', ' + f.odo + ' km' : ''}<div>${PHOTO_KINDS.filter(([k]) => f.photos[k]).map(([k, l]) => `<figure><img src="${f.photos[k]}"><figcaption>${l}</figcaption></figure>`).join('')}</div></div>`).join('')}` : ''}
+    <div class="sign"><div>Ort och datum</div><div>Förarens underskrift</div></div>
+  </div>`;
+}
+const fmtPeriod = (a, b) => (a && b) ? (a.slice(0, 7) === b.slice(0, 7) && a.endsWith('-01') ? monthName(a.slice(0, 7)) : `${a} – ${b}`) : (a || b || '');
+
+function viewStat() {
+  const s = calcStats(db, ui.carId, ui.from, ui.to);
+  const max = Math.max(1, ...s.months.map(m => m.priv + m.work));
+  const cmp = calcCompare(db, ui.carId, ui.from, ui.to), ct = cmp.tot, sgn = x => (x > 0 ? '+' : '') + fmt(x, 1);
+  const cmpHtml = `<h3>Bilens uppgift jämfört med tankat</h3>
+  <div class="cards">
+    <div class="card"><small>Bilen uppger (summa av resor)</small><b>${fmt(s.all.l, 1)} liter</b><span>${fmt(s.all.lPer100, 2)} l/100 km</span></div>
+    <div class="card"><small>Faktiskt tankat i perioden</small><b>${fmt(s.fl.liters, 1)} liter</b><span>${s.fl.n} tankningar · ${fmt(s.fl.cost, 0)} kr</span></div>
+    <div class="card"><small>Skillnad (tankat − bilens)</small><b>${sgn(s.fl.liters - s.all.l)} liter</b><span>${s.all.l > 0 ? sgn((s.fl.liters - s.all.l) / s.all.l * 100) + ' %' : '–'} · grov jämförelse</span></div>
+  </div>
+  <p class="muted">Jämförelsen ovan är ungefärlig eftersom tankningar och resor sällan börjar och slutar samtidigt. Den noggranna jämförelsen är <b>tank till tank</b> nedan: den kräver att du tankat full tank vid varje tillfälle (kryssrutan “Full tank” vid tankning).</p>
+  ${ct.n ? `<div class="tw"><table class="grid"><thead><tr><th>Period (tank till tank)</th><th class="r">Km (resor)</th><th class="r">Bilen uppger (l)</th><th class="r">Tankat (l)</th><th class="r">Skillnad (l)</th><th class="r">Skillnad %</th><th class="r">Bilen l/100</th><th class="r">Tankat l/100</th><th class="r">Kr/km</th></tr></thead><tbody>
+  ${cmp.rows.map(r => `<tr><td>${r.A.slice(0, 10)} → ${r.B.slice(0, 10)}</td><td class="r">${fmt(r.km, 0)}</td><td class="r">${fmt(r.carL, 1)}</td><td class="r">${fmt(r.tankL, 1)}</td><td class="r">${sgn(r.diff)}</td><td class="r">${r.diffPct == null ? '–' : sgn(r.diffPct) + ' %'}</td><td class="r">${fmt(r.carPer100, 2)}</td><td class="r"><b>${fmt(r.tankPer100, 2)}</b></td><td class="r">${fmt(r.costPerKm, 2)}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td>Summa / snitt</td><td class="r">${fmt(ct.km, 0)}</td><td class="r">${fmt(ct.carL, 1)}</td><td class="r">${fmt(ct.tankL, 1)}</td><td class="r">${sgn(ct.diff)}</td><td class="r">${ct.diffPct == null ? '–' : sgn(ct.diffPct) + ' %'}</td><td class="r">${fmt(ct.carPer100, 2)}</td><td class="r">${fmt(ct.tankPer100, 2)}</td><td class="r">${fmt(ct.costPerKm, 2)}</td></tr></tfoot></table></div>
+  <p class="muted">Plus-tecken = du tankade mer än bilen anger att den förbrukat. Resor som saknas i journalen (luckor) gör att “Bilen uppger” blir för lågt – åtgärda dem först.</p>`
+    : `<p class="note">Tank-till-tank-jämförelse kräver minst två tankningar med full tank (den andra i vald period). Registrera fler tankningar under Tankningar.</p>`}`;
+  const row = (n, x) => `<tr><td>${n}</td><td class="r">${x.n}</td><td class="r">${fmt(x.km, 0)}</td><td class="r">${fmt(x.l, 1)}</td><td class="r">${fmt(x.k, 1)}</td><td class="r">${fmt(x.lPer100, 2)}</td><td class="r">${fmt(x.kPer100, 1)}</td><td class="r">${fmt(x.fuelCost, 0)}</td><td class="r">${fmt(x.elCost, 0)}</td><td class="r"><b>${fmt(x.cost, 0)}</b></td><td class="r">${fmt(x.km > 0 ? x.cost / x.km : null, 2)}</td></tr>`;
+  const el = db.settings.elpris || 0, elTot = s.all.k * el, totCost = s.fl.cost + elTot;
+  const perKm = x => x == null ? '–' : `${fmt(x, 2)} kr/km · ${fmt(x * 10, 2)} kr/mil`;
+  return `${periodBar()}
+  <div class="cards"><div class="card"><small>Körsträcka</small><b>${fmt(s.all.km, 0)} km</b><span>${fmt(s.work.km, 0)} arbete · ${fmt(s.priv.km, 0)} privat</span></div>
+    <div class="card"><small>Total kostnad drivmedel + el</small><b>${fmt(totCost, 0)} kr</b><span>${s.all.km > 0 ? perKm(totCost / s.all.km) : '–'}</span></div>
+    <div class="card"><small>Elens andel av kostnaden</small><b>${totCost > 0 ? fmt(elTot / totCost * 100, 0) : '–'} %</b><span>${fmt(elTot, 0)} kr el · ${fmt(s.fl.cost, 0)} kr bränsle</span></div></div>
+  <h3>⛽ Bränsle</h3>
+  <div class="cards">
+    <div class="card"><small>Förbrukat enligt bilen</small><b>${fmt(s.all.l, 1)} liter</b><span>${fmt(s.all.lPer100, 2)} l/100 km</span></div>
+    <div class="card"><small>Tankat i perioden</small><b>${fmt(s.fl.liters, 1)} liter</b><span>${s.fl.n} tankningar · snitt ${fmt(s.fl.price, 2)} kr/l</span></div>
+    <div class="card"><small>Bränslekostnad (tankningar)</small><b>${fmt(s.fl.cost, 0)} kr</b><span>enligt faktiska tankningar</span></div>
+    <div class="card"><small>Bränslekostnad per km</small><b>${fmt(s.fl.costPerKm, 2)} kr</b><span>${s.fl.costPerKm == null ? '–' : fmt(s.fl.costPerKm * 10, 2) + ' kr/mil'}</span></div>
+  </div>
+  <h3>🔌 El</h3>
+  <div class="cards">
+    <div class="card"><small>Förbrukat enligt bilen</small><b>${fmt(s.all.k, 1)} kWh</b><span>${fmt(s.all.kPer100, 1)} kWh/100 km</span></div>
+    <div class="card"><small>Elpris (kr per kWh)</small><input id="elprisStat" type="number" step="0.01" min="0" value="${el || ''}" placeholder="t.ex. 1,50" style="width:100%;font-size:20px;font-weight:700;margin:2px 0"><span>${el ? 'ändra för att räkna om kostnaden' : '⚠ fyll i ditt elpris för att få elkostnaden'}</span></div>
+    <div class="card"><small>Elkostnad</small><b>${el ? fmt(elTot, 0) + ' kr' : '–'}</b><span>kWh × elpris</span></div>
+    <div class="card"><small>Elkostnad per km</small><b>${el && s.all.km > 0 ? fmt(elTot / s.all.km, 2) + ' kr' : '–'}</b><span>${el && s.all.km > 0 ? fmt(elTot / s.all.km * 10, 2) + ' kr/mil' : ''}</span></div>
+  </div>
+  ${cmpHtml}
+  <h3>Fördelning privat / arbete</h3>
+  <div class="tw"><table class="grid"><thead><tr><th></th><th class="r">Resor</th><th class="r">Km</th><th class="r">Liter</th><th class="r">kWh</th><th class="r">l/100 km</th><th class="r">kWh/100 km</th><th class="r">Bränsle (kr)*</th><th class="r">El (kr)</th><th class="r">Totalt (kr)</th><th class="r">Kr/km</th></tr></thead><tbody>${row('Arbete', s.work)}${row('Privat', s.priv)}${row('<b>Totalt</b>', s.all)}</tbody></table></div>
+  <p class="muted">* Bränsle (kr) = förbrukade liter enligt resorna × snittpris per liter från dina tankningar. El (kr) = kWh enligt resorna × elpriset ovan${el ? ` (${fmt(el, 2)} kr/kWh)` : ' (inte ifyllt ännu)'}. Skillnaden mot “Bränslekostnad (tankningar)” beror på att tankat och förbrukat sällan sammanfaller exakt.</p>
+  <h3>Per månad</h3>
+  <div class="tw"><table class="grid"><thead><tr><th>Månad</th><th class="r">Arbete km</th><th class="r">Privat km</th><th class="r">Totalt km</th><th>&nbsp;</th><th class="r">Liter (bilen)</th><th class="r">Tankat (l)</th><th class="r">kWh</th><th class="r">l/100 km</th><th class="r">Tankat (kr)</th><th class="r">El (kr)</th></tr></thead><tbody>
+  ${s.months.map(m => { const t = m.priv + m.work; return `<tr><td>${monthName(m.m)}</td><td class="r">${fmt(m.work, 0)}</td><td class="r">${fmt(m.priv, 0)}</td><td class="r"><b>${fmt(t, 0)}</b></td>
+   <td style="width:30%"><div class="bars"><i class="bw" style="width:${m.work / max * 100}%"></i><i class="bp" style="width:${m.priv / max * 100}%"></i></div></td>
+   <td class="r">${fmt(m.l, 1)}</td><td class="r">${fmt(m.fillL, 1)}</td><td class="r">${fmt(m.k, 1)}</td><td class="r">${fmt(t > 0 ? m.l / t * 100 : null, 2)}</td><td class="r">${fmt(m.fillCost, 0)}</td><td class="r">${el ? fmt(m.k * el, 0) : '–'}</td></tr>`; }).join('') || '<tr><td colspan="11" class="muted c">Ingen data i urvalet.</td></tr>'}
+  </tbody></table></div><p class="muted"><i class="bw dot"></i> arbete <i class="bp dot"></i> privat</p>`;
+}
+
+function viewBilar() {
+  return `<div class="bar"><b>Bilar</b><span class="grow"></span><button class="btn pri" data-a="newCar">+ Lägg till bil</button></div>
+  <div class="tw"><table class="grid"><thead><tr><th>Namn</th><th>Reg.nr</th><th>Förare</th><th>Drivmedel</th><th class="r">Resor</th><th class="r">Tankningar</th><th></th></tr></thead><tbody>
+  ${db.cars.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.reg)}</td><td>${esc(c.driver)}</td><td>${esc(c.fuel)}</td><td class="r">${db.trips.filter(t => t.carId === c.id).length}</td><td class="r">${db.fills.filter(t => t.carId === c.id).length}</td>
+  <td class="r"><button class="btn s" data-a="editCar" data-id="${c.id}">Ändra</button></td></tr>`).join('') || `<tr><td colspan="7" class="muted c">Inga bilar ännu – lägg till din första bil för att komma igång.</td></tr>`}</tbody></table></div>`;
+}
+
+function viewData() {
+  return `<div class="paper pad">
+  ${cloudAvailable() ? cloudSectionHTML() : ''}
+  <h3>Din datafil</h3>
+  <p>All data sparas i <b>en enda JSON-fil</b>. Lägg den i din OneDrive-mapp så synkas den automatiskt och säkerhetskopieras. ${hasFS ? 'Appen skriver till filen automatiskt varje gång du ändrar något.' : 'Din webbläsare saknar stöd för automatisk filsparning – använd “Ladda ner kopia” efter ändringar.'}</p>
+  <div class="bar"><button class="btn pri" data-a="saveAs">${hasFS ? '💾 Spara som… (välj OneDrive-mappen)' : '📤 Dela/spara kopia (välj OneDrive)'}</button><button class="btn" data-a="open">📂 Öppna befintlig fil</button><button class="btn" data-a="backup">⬇ Ladda ner kopia</button></div>
+  <h3>Synka mellan mobil och dator</h3>
+  <p>Mobilen kan inte skriva direkt till en fil i OneDrive. Så här gör du i stället: på mobilen trycker du <b>Dela/spara kopia</b> och väljer OneDrive. På datorn trycker du <b>Slå ihop med fil</b> och väljer filen från OneDrive. Då läggs nya resor, tankningar och bilder till – inget skrivs över, och saknad mätarställning eller bilder på befintliga tankningar fylls i.</p>
+  <div class="bar"><button class="btn" data-a="share">📤 Dela/spara kopia</button><button class="btn" data-a="merge">📥 Slå ihop med fil…</button></div>
+  <p class="muted">Tips: öppna samma fil på en annan dator via OneDrive. Använd bara en enhet åt gången så att ingen skriver över den andras ändringar.</p>
+  <p class="muted">Datafilens storlek just nu: <b>${(JSON.stringify(db).length / 1048576).toFixed(1)} MB</b> (${db.fills.reduce((n, f) => n + Object.keys(f.photos || {}).length, 0)} tankningsbilder).</p>
+  <h3>Inställningar</h3>
+  <label>Elpris (kr per kWh, för kostnadsstatistik) <input id="elpris" type="number" step="0.01" value="${db.settings.elpris || 0}" style="width:100px"></label>
+  <h3>Farlig zon</h3><button class="btn danger" data-a="wipe">Radera all data i den här webbläsaren</button></div>`;
+}
+
+const VIEWS = { resor: viewResor, tank: viewTank, rapport: viewRapport, stat: viewStat, bilar: viewBilar, data: viewData };
+function render() {
+  $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === ui.tab));
+  const keep = document.activeElement?.id, pos = document.activeElement?.selectionStart;
+  $('#main').innerHTML = VIEWS[ui.tab]();
+  if (keep && $('#' + keep)) { const e = $('#' + keep); e.focus(); try { e.setSelectionRange(pos, pos); } catch { } }
+  $$('table.stack').forEach(t => { const h = [...t.querySelectorAll('thead th')].map(x => x.textContent.replace(/[▲▼]/g, '').trim()); t.querySelectorAll('tbody tr').forEach(r => [...r.children].forEach((td, i) => { if (h[i] && td.colSpan === 1) { td.setAttribute('data-label', h[i]); td.innerHTML = '<span class="v">' + td.innerHTML + '</span>'; } })); });
+  setStatus();
+}
+
+// ===================== DIALOGER =====================
+function dlg(title, body, onOk, okText = 'Spara', extra = '', cancelText = 'Avbryt') {
+  const d = $('#dlg'); d.innerHTML = `<form method="dialog"><h3>${title}</h3><div class="fg">${body}</div><div class="bar end">${extra}<span class="grow"></span><button class="btn" value="x" formnovalidate>${cancelText}</button>${okText ? `<button class="btn pri" value="ok">${okText}</button>` : ''}</div></form>`;
+  d._onDel = null;
+  d.onclose = () => { const rv = d.returnValue; d.returnValue = ''; if (rv === 'ok') onOk(d); else if (rv === 'del' && d._onDel) d._onDel();
+    if (ui.returnToCheck) { ui.returnToCheck = false; setTimeout(odoCheckDialog, 0); } };
+  if (!d.open) d.showModal();
+}
+const val = (d, n) => d.querySelector(`[name=${n}]`).value;
+const dtl = s => (s || '').replace(' ', 'T'), undtl = s => (s || '').replace('T', ' ');
+
+function tripDialog(t, preset) {
+  const isNew = !t; t = t || { id: uid(), carId: ui.carId || db.cars[0]?.id, cat: 'Arbete', start: today() + ' 08:00', end: today() + ' 09:00', purpose: '', visited: '', fuel: 0, kwh: 0, notes: '' };
+  if (isNew && preset) Object.assign(t, preset);
+  if (!db.cars.length) return toast('Lägg till en bil först (fliken Bilar).');
+  dlg(isNew ? 'Ny resa' : 'Ändra resa', `
+   <label>Bil<select name="carId">${carOpts(t.carId)}</select></label><label>Typ<select name="cat" required><option value="" disabled ${!t.cat ? 'selected' : ''}>– Välj –</option><option ${t.cat === 'Arbete' ? 'selected' : ''}>Arbete</option><option ${t.cat === 'Privat' ? 'selected' : ''}>Privat</option></select></label>
+   <label>Start<input type="datetime-local" name="start" value="${dtl(t.start)}" required></label><label>Mätare start (km)<input name="odoStart" inputmode="decimal" value="${t.odoStart ?? ''}"></label>
+   <label class="w2">Från (adress)<input name="from" value="${esc(t.from)}"></label>
+   <label>Slut<input type="datetime-local" name="end" value="${dtl(t.end)}"></label><label>Mätare slut (km)<input name="odoEnd" inputmode="decimal" value="${t.odoEnd ?? ''}"></label>
+   <label class="w2">Till (adress)<input name="to" value="${esc(t.to)}"></label>
+   <label>Körd sträcka (km) 🔒 räknas ut automatiskt<div class="ro" id="distShow" aria-readonly="true">${t.odoStart != null && t.odoEnd != null ? fmt(calcDist(t), 1) : '–'}</div></label><label>Bränsle (liter)<input name="fuel" inputmode="decimal" value="${t.fuel ?? 0}"></label>
+   <label>El (kWh)<input name="kwh" inputmode="decimal" value="${t.kwh ?? 0}"></label><span></span>
+   <label class="w2">Ärende / syfte<input name="purpose" value="${esc(t.purpose)}" placeholder="t.ex. Kundbesök, leverans, möte"></label>
+   <label class="w2">Besökt person / företag<input name="visited" value="${esc(t.visited)}"></label>
+   <label class="w2">Anteckning<input name="notes" value="${esc(t.notes)}"></label>`,
+    d => {
+      Object.assign(t, { carId: val(d, 'carId'), cat: val(d, 'cat'), start: undtl(val(d, 'start')), end: undtl(val(d, 'end')), odoStart: num(val(d, 'odoStart')), odoEnd: num(val(d, 'odoEnd')), from: val(d, 'from'), to: val(d, 'to'), fuel: num(val(d, 'fuel')) || 0, kwh: num(val(d, 'kwh')) || 0, purpose: val(d, 'purpose'), visited: val(d, 'visited'), notes: val(d, 'notes') });
+      t.dist = calcDist(t);
+      if (isNew) db.trips.push(t); changed(); render();
+      if (odoIssues(db, t.carId).some(x => x.next.id === t.id || (x.prev && x.prev.id === t.id))) toast('⚠ Mätarställningen stämmer inte med föregående/nästa resa – kontrollera under Resor.');
+    }, 'Spara', isNew ? '' : '<button class="btn danger" value="del" formnovalidate>Ta bort</button>');
+  { const d = $('#dlg'), upd = () => { const a = num(val(d, 'odoStart')), b = num(val(d, 'odoEnd')); d.querySelector('#distShow').textContent = (a != null && b != null) ? (b >= a ? fmt(b - a, 1) : 'fel: slut < start') : '–'; };
+    ['odoStart', 'odoEnd'].forEach(n => d.querySelector(`[name=${n}]`).addEventListener('input', upd)); }
+  if (!isNew) $('#dlg')._onDel = () => { if (confirm('Ta bort den här resan?')) { db.trips = db.trips.filter(x => x.id !== t.id); ui.selected.delete(t.id); changed(); render(); toast('Resan togs bort.'); } };
+}
+
+const PHOTO_KINDS = [['pump', '⛽ Pumpen'], ['app', '📱 Kvitto från appen'], ['car', '🚗 Mätarställning i bilen']];
+async function loadBitmap(file) {
+  try { return await createImageBitmap(file); } catch {
+    return await new Promise((res, rej) => { const url = URL.createObjectURL(file), im = new Image(); im.onload = () => { res(im); URL.revokeObjectURL(url); }; im.onerror = () => rej(new Error('Formatet stöds inte')); im.src = url; });
+  }
+}
+async function compressImage(file, max = 1500, q = 0.72) {
+  const bmp = await loadBitmap(file); const bw = bmp.width || bmp.naturalWidth, bh = bmp.height || bmp.naturalHeight, s = Math.min(1, max / Math.max(bw, bh));
+  const c = document.createElement('canvas'); c.width = Math.round(bw * s); c.height = Math.round(bh * s);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q);
+}
+const photoThumbs = f => (f.photos && Object.keys(f.photos).length) ? PHOTO_KINDS.filter(([k]) => f.photos[k]).map(([k, l]) => `<img class="th" src="${f.photos[k]}" title="${l}" data-a="viewPhoto" data-id="${f.id}" data-k="${k}">`).join('') : '';
+
+function fillDialog(f) {
+  const isNew = !f; if (!db.cars.length) return toast('Lägg till en bil först (fliken Bilar).');
+  f = f || { id: uid(), carId: ui.carId || db.cars[0].id, date: new Date().toISOString().slice(0, 10) + ' ' + new Date().toTimeString().slice(0, 5), note: '' };
+  const photos = Object.assign({}, f.photos || {});
+  const slot = (k, l) => `<div class="slot" data-k="${k}"><small>${l}</small><div class="pv" id="pv-${k}"></div>
+     <div class="pbtns"><label class="btn s up">📷 Ta foto<input type="file" accept="image/*" capture="environment" data-pk="${k}" hidden></label><label class="btn s up">🖼 Välj bild<input type="file" accept="image/*" data-pk="${k}" hidden></label><button type="button" class="btn s" data-rm="${k}">Ta bort</button></div></div>`;
+  dlg(isNew ? 'Registrera tankning' : 'Ändra tankning', `
+   <label>Bil<select name="carId">${carOpts(f.carId)}</select></label><label>Datum och tid<input type="datetime-local" name="date" value="${dtl(f.date)}" required></label>
+   <label>Liter<input name="liters" inputmode="decimal" value="${f.liters ?? ''}" required></label><label>Totalt belopp (kr)<input name="cost" inputmode="decimal" value="${f.cost ?? ''}" required></label>
+   <div class="w2 calc" id="ppl">Pris per liter: –</div>
+   <label class="chk w2"><input type="checkbox" name="full" ${f.full !== false ? 'checked' : ''}> Full tank (fyllde tanken helt – behövs för jämförelse med bilens förbrukning)</label>
+   <label>Mätarställning (km)<input name="odo" inputmode="decimal" value="${f.odo ?? ''}"></label><label>Anteckning (station/bränsle)<input name="note" value="${esc(f.note)}"></label>
+   <div class="w2"><b>Bilder</b> <small class="muted">(förminskas automatiskt och sparas i datafilen)</small></div>
+   <div class="w2 slots">${PHOTO_KINDS.map(([k, l]) => slot(k, l)).join('')}</div>`,
+    d => {
+      const L = num(val(d, 'liters')), C = num(val(d, 'cost')); if (!L || C == null) return toast('Fyll i liter och belopp.');
+      Object.assign(f, { carId: val(d, 'carId'), date: undtl(val(d, 'date')), liters: L, cost: C, odo: num(val(d, 'odo')), note: val(d, 'note'), photos, full: d.querySelector('[name=full]').checked });
+      if (isNew) db.fills.push(f); changed(); render();
+    }, 'Spara', isNew ? '' : '<button class="btn danger" value="del" formnovalidate>Ta bort</button>');
+  const d = $('#dlg'), upd = () => { const L = num(val(d, 'liters')), C = num(val(d, 'cost')); $('#ppl').innerHTML = (L > 0 && C != null) ? `Pris per liter: <b>${fmt(C / L, 2)} kr</b>` : 'Pris per liter: –'; };
+  d.querySelectorAll('[name=liters],[name=cost]').forEach(i => i.addEventListener('input', upd)); upd();
+  const showSlot = k => { $('#pv-' + k).innerHTML = photos[k] ? `<img src="${photos[k]}">` : '<span class="muted">Ingen bild</span>'; };
+  PHOTO_KINDS.forEach(([k]) => showSlot(k));
+  d.querySelectorAll('[data-pk]').forEach(i => i.addEventListener('change', async () => {
+    const file = i.files[0]; if (!file) return;
+    try { photos[i.dataset.pk] = await compressImage(file); showSlot(i.dataset.pk); } catch (e) { toast('Kunde inte läsa bilden: ' + e.message); }
+    i.value = '';
+  }));
+  d.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { delete photos[b.dataset.rm]; showSlot(b.dataset.rm); }));
+  if (!isNew) d._onDel = () => { if (confirm('Ta bort den här tankningen (inklusive bilder)?')) { db.fills = db.fills.filter(x => x.id !== f.id); changed(); render(); toast('Tankningen togs bort.'); } };
+}
+
+function carDialog(c) {
+  const isNew = !c; c = c || { id: uid(), name: '', reg: '', driver: '', fuel: '', years: {} };
+  const yr = Object.entries(c.years || {}).sort();
+  const yrow = (y = '', s = '', e = '') => `<div class="yr"><input class="y" placeholder="År" value="${y}" size="4"><input class="s" placeholder="Mätare 1 jan" value="${s}"><input class="e" placeholder="Mätare 31 dec" value="${e}"></div>`;
+  dlg(isNew ? 'Ny bil' : 'Ändra bil', `
+   <label>Namn/modell<input name="name" value="${esc(c.name)}" placeholder="Volvo XC60 Recharge" required></label><label>Registreringsnummer<input name="reg" value="${esc(c.reg)}" required></label>
+   <label>Förare (namn)<input name="driver" value="${esc(c.driver)}"></label><label>Drivmedel<input name="fuel" value="${esc(c.fuel)}" placeholder="Laddhybrid, bensin 95"></label>
+   <div class="w2"><b>Mätarställning vid årsskiften</b> <small class="muted">(krävs i körjournalen)</small><div id="yrs">${yr.map(([y, v]) => yrow(y, v.start ?? '', v.end ?? '')).join('')}${yrow(new Date().getFullYear())}</div><button type="button" class="btn s" id="addYr">+ Fler år</button></div>`,
+    d => {
+      if (!val(d, 'name') || !val(d, 'reg')) return toast('Namn och registreringsnummer krävs.');
+      const years = {}; d.querySelectorAll('.yr').forEach(r => { const y = r.querySelector('.y').value.trim(); if (!y) return; const s = num(r.querySelector('.s').value), e = num(r.querySelector('.e').value); if (s != null || e != null) years[y] = { start: s, end: e }; });
+      Object.assign(c, { name: val(d, 'name'), reg: val(d, 'reg').toUpperCase(), driver: val(d, 'driver'), fuel: val(d, 'fuel'), years });
+      if (isNew) { db.cars.push(c); if (!ui.carId) ui.carId = c.id; } changed(); render();
+    });
+  $('#addYr').onclick = () => $('#yrs').insertAdjacentHTML('beforeend', yrow());
+}
+
+function importDialog() {
+  if (!db.cars.length) return toast('Lägg till en bil först (fliken Bilar).');
+  const inp = $('#csvIn'); inp.value = ''; inp.onchange = async () => {
+    const file = inp.files[0]; if (!file) return;
+    let trips; try { trips = volvoRowsToTrips(parseCSV(await file.text()), ui.carId || db.cars[0].id); } catch (e) { return toast(e.message); }
+    const w = trips.filter(t => t.cat === 'Arbete').length, p = trips.filter(t => t.cat === 'Privat').length, unk = trips.filter(t => !t.cat);
+    const dates = trips.map(t => dateOf(t.start)).sort();
+    const unkHtml = unk.length ? `<div class="w2 warn"><b>⚠️ ${unk.length} av ${trips.length} resor saknar uppgift om Privat eller Arbete${unk.length === trips.length ? ' (kolumnen Kategori saknas eller är tom i hela filen)' : ''}.</b><br>
+       ${[...new Set(unk.map(t => t.catRaw || '(tom)'))].slice(0, 5).map(v => `Värde i filen: <i>${esc(v)}</i>`).join(' · ')}
+       <br><small>Exempel: ${unk.slice(0, 3).map(t => `${dateOf(t.start)} ${esc(t.from || '?')} → ${esc(t.to || '?')}`).join('; ')}</small>
+       <br><label style="margin-top:8px;color:var(--fg)"><b>Du måste välja vad dessa ${unk.length} resor är:</b>
+       <select name="unkCat" required><option value="" disabled selected>– Välj Privat eller Arbete –</option><option>Privat</option><option>Arbete</option></select></label>
+       <small>Du kan ändra enskilda resor efteråt under Resor.</small></div>` : '';
+    dlg('Importera Volvo-CSV', `<p class="w2">Hittade <b>${trips.length}</b> resor (${w} arbete, ${p} privat${unk.length ? `, <b style="color:var(--red)">${unk.length} ej angivna</b>` : ''}) mellan ${dates[0]} och ${dates.pop()}.<br>Resor som redan finns hoppas över automatiskt, så du kan importera överlappande filer.</p>
+     ${unkHtml}<label class="w2">Importera till bil<select name="carId">${carOpts(ui.carId || db.cars[0].id)}</select></label>`,
+      d => { const car = val(d, 'carId'), uc = unk.length ? val(d, 'unkCat') : ''; if (unk.length && !uc) return toast('Importen avbröts: välj Privat eller Arbete för resorna som saknar kategori.');
+        trips.forEach(t => { t.carId = car; if (!t.cat) t.cat = uc; delete t.catRaw; }); const r = importTrips(db, trips); changed(); render(); toast(`Importerade ${r.added} resor${r.dup ? `, hoppade över ${r.dup} dubbletter` : ''}.`);
+        if (odoIssues(db, car).length) setTimeout(() => { ui.carId = car; odoCheckDialog(); }, 0); }, 'Importera');
+  }; inp.click();
+}
+
+function importFuelDialog() {
+  if (!db.cars.length) return toast('Lägg till en bil först (fliken Bilar).');
+  const inp = $('#fuelIn'); inp.value = ''; inp.onchange = async () => {
+    const file = inp.files[0]; if (!file) return;
+    let txt = new TextDecoder('utf-8').decode(await file.arrayBuffer()); if (txt.includes('\uFFFD')) txt = new TextDecoder('windows-1252').decode(await file.arrayBuffer());
+    let res; try { res = parseFuelCSV(txt, db.cars); } catch (e) { return toast(e.message); }
+    const defCar = ui.carId || db.cars[0].id, auto = res.fills.filter(f => f.carId).length;
+    const skipNames = [...new Set(res.skippedUnit.map(s => `${s.prod || '(utan produkt)'} [${s.unit || 'ingen enhet'}]`))];
+    const ds = res.fills.map(f => f.date.slice(0, 10)).sort();
+    dlg('Importera tankningar', `
+     <p class="w2">Hittade <b>${res.fills.length}</b> tankningar i liter${ds.length ? ` (${ds[0]} – ${ds[ds.length - 1]}), totalt ${fmt(sum(res.fills, f => f.liters), 1)} liter och ${fmt(sum(res.fills, f => f.cost), 0)} kr` : ''}.</p>
+     <p class="w2 muted">${res.skippedUnit.length} rader hoppades över eftersom enheten inte är liter (bilprodukter/biltvätt): ${esc(skipNames.slice(0, 6).join(', ') || '–')}${skipNames.length > 6 ? ' …' : ''}${res.skippedInvalid ? `<br>${res.skippedInvalid} rader hoppades över pga ogiltigt datum eller belopp.` : ''}</p>
+     ${auto ? `<p class="w2">✓ ${auto} tankningar kopplades automatiskt till rätt bil via registreringsnumret på kortet.</p>` : ''}
+     <label class="w2">${auto ? 'Bil för övriga tankningar' : 'Importera till bil'}<select name="carId">${carOpts(defCar)}</select></label>
+     <label class="chk w2"><input type="checkbox" name="full" checked> Räkna alla som full tank (behövs för jämförelsen med bilens förbrukning – ta bort krysset om du ofta tankar delvis)</label>
+     <p class="w2 muted">Mätarställning och bilder finns inte i filen. Lägg till dem efteråt genom att klicka på en tankning. Tankningar som redan finns (samma dag, liter och belopp) hoppas över.</p>`,
+      d => {
+        const car = val(d, 'carId'), full = d.querySelector('[name=full]').checked; let added = 0, dup = 0;
+        for (const r of res.fills) {
+          const f = { id: uid(), carId: r.carId || car, date: r.date, liters: r.liters, cost: r.cost, odo: null, note: [r.station, r.product].filter(Boolean).join(' · '), full, photos: {}, src: 'kort' };
+          if (db.fills.some(x => sameFill(x, f))) { dup++; continue; } db.fills.push(f); added++;
+        }
+        changed(); render(); toast(`Importerade ${added} tankningar${dup ? `, hoppade över ${dup} som redan fanns` : ''}.`);
+      }, 'Importera');
+  }; inp.click();
+}
+
+function showPhoto(fid, k) {
+  const f = db.fills.find(x => x.id === fid); if (!f || !f.photos) return;
+  const ks = PHOTO_KINDS.filter(([kk]) => f.photos[kk]).map(p => p[0]), i = ks.indexOf(k), v = $('#viewer');
+  v.innerHTML = `<div class="vtop"><span>${f.date.slice(0, 16)} · ${PHOTO_KINDS.find(p => p[0] === k)[1]} (${i + 1}/${ks.length})</span><button class="btn s" data-v="close">✕ Stäng</button></div>
+   <div class="vimg"><img src="${f.photos[k]}" alt=""></div>${ks.length > 1 ? `<div class="vnav"><button class="btn" data-v="prev">‹ Föregående</button><button class="btn" data-v="next">Nästa ›</button></div>` : ''}`;
+  v.onclick = e => {
+    const b = e.target.closest('button');
+    if (b) { if (b.dataset.v === 'close') return v.close(); return showPhoto(fid, ks[(i + (b.dataset.v === 'next' ? 1 : ks.length - 1)) % ks.length]); }
+    if (e.target === v || e.target.tagName === 'IMG') v.close();
+  };
+  if (!v.open) v.showModal();
+}
+
+function odoCheckDialog() {
+  const list = odoIssues(db, ui.carId); ui.odoList = list;
+  if (!list.length) return dlg('Kontroll av mätarställning', '<p class="w2">✅ Alla resor hänger ihop: slutet på varje resa är samma som starten på nästa.</p>', null, null, '', 'Stäng');
+  const shown = list.slice(0, 100);
+  dlg(`Kontroll av mätarställning – ${list.length} avvikelse${list.length > 1 ? 'r' : ''}`, `<p class="w2 muted">Rätta mätarställningen på en av resorna, eller lägg till den resa som saknas. Listan uppdateras när du sparat.${list.length > 100 ? ` Visar de 100 första av ${list.length}.` : ''}</p>
+   <div class="w2 issues">${shown.map((x, i) => `<div class="iss"><div>${esc(issueText(x))}<br><small class="muted">${esc(carName(x.carId))}</small></div>
+     <div class="acts">${x.prev ? `<button type="button" class="btn s" data-a="fixTrip" data-i="${i}" data-w="prev">Ändra tidigare resa</button>` : ''}<button type="button" class="btn s" data-a="fixTrip" data-i="${i}" data-w="next">Ändra ${x.prev ? 'senare ' : ''}resa</button>${x.kind === 'gap' ? `<button type="button" class="btn s pri" data-a="addMissing" data-i="${i}">+ Lägg till saknad resa</button>` : ''}</div></div>`).join('')}</div>`, null, null, '', 'Stäng');
+}
+
+function bulkPurpose() {
+  dlg(`Ange för ${ui.selected.size} resor`, `<label class="w2">Ärende / syfte<input name="purpose" placeholder="lämna tomt för att inte ändra"></label><label class="w2">Besökt person / företag<input name="visited" placeholder="lämna tomt för att inte ändra"></label>`,
+    d => { const p = val(d, 'purpose'), v = val(d, 'visited'); db.trips.filter(t => ui.selected.has(t.id)).forEach(t => { if (p) t.purpose = p; if (v) t.visited = v; }); changed(); render(); });
+}
+
+// ===================== HÄNDELSER =====================
+document.addEventListener('click', e => {
+  const sel = e.target.closest('[data-sel]'); if (sel) { sel.checked ? ui.selected.add(sel.dataset.sel) : ui.selected.delete(sel.dataset.sel); return render(); }
+  const nav = e.target.closest('nav button'); if (nav) { ui.tab = nav.dataset.t; return render(); }
+  const el = e.target.closest('[data-a]'); if (!el) return; const a = el.dataset.a, id = el.dataset.id;
+  const A = {
+    newTrip: () => tripDialog(), editTrip: () => tripDialog(db.trips.find(t => t.id === id)), importCsv: importDialog,
+    odoCheck: odoCheckDialog,
+    fixTrip: () => { const x = ui.odoList[+el.dataset.i]; ui.returnToCheck = true; tripDialog(el.dataset.w === 'prev' ? x.prev : x.next); },
+    addMissing: () => { const x = ui.odoList[+el.dataset.i]; ui.returnToCheck = true; tripDialog(null, { carId: x.carId, cat: '', start: x.prev.end || x.prev.start, end: x.next.start, odoStart: x.prev.odoEnd, odoEnd: x.next.odoStart, dist: x.diff, from: x.prev.to, to: x.next.from, purpose: '', visited: '' }); },
+    newFill: () => fillDialog(), importFuel: importFuelDialog, editFill: () => fillDialog(db.fills.find(f => f.id === id)),
+    newCar: () => carDialog(), editCar: () => carDialog(db.cars.find(c => c.id === id)),
+    bulkPurpose: () => ui.selected.size && bulkPurpose(),
+    bulkCat: () => { if (!ui.selected.size) return; db.trips.filter(t => ui.selected.has(t.id)).forEach(t => t.cat = el.dataset.v); changed(); render(); },
+    bulkDel: () => { if (ui.selected.size && confirm(`Ta bort ${ui.selected.size} resor?`)) { db.trips = db.trips.filter(t => !ui.selected.has(t.id)); ui.selected.clear(); changed(); render(); } },
+    selAll: () => { const ids = sortedTrips(filteredTrips()).slice(ui.page * ui.pageSize, (ui.page + 1) * ui.pageSize).map(t => t.id); el.checked ? ids.forEach(i => ui.selected.add(i)) : ids.forEach(i => ui.selected.delete(i)); render(); },
+    selFiltered: () => { filteredTrips().forEach(t => ui.selected.add(t.id)); render(); },
+    fpage: () => { ui.fpage = +el.dataset.v; render(); scrollTo({ top: 0 }); },
+    fsort: () => { const k = el.dataset.k; if (ui.fsk === k) ui.fsd = ui.fsd === 'asc' ? 'desc' : 'asc'; else { ui.fsk = k; ui.fsd = 'desc'; } ui.fpage = 0; render(); },
+    page: () => { ui.page = +el.dataset.v; render(); scrollTo({ top: 0 }); },
+    sort: () => { const k = el.dataset.k; if (ui.sortKey === k) ui.sortDir = ui.sortDir === 'asc' ? 'desc' : 'asc'; else { ui.sortKey = k; ui.sortDir = k === 'cat' ? 'asc' : 'desc'; } ui.page = 0; render(); },
+    viewPhoto: () => showPhoto(id, el.dataset.k),
+    print: () => { if (odoIssues(db, ui.carId, ui.from, ui.to).length) return toast('Rätta avvikelserna i mätarställningen först.'); window.print(); },
+    repCsv: () => { const r = buildReport(db, ui.carId, ui.from, ui.to); if (r.gaps.length) return toast('Rätta avvikelserna i mätarställningen först.'); download(`korjournal-${r.car.reg}-${ui.from}_${ui.to}.csv`, reportCSV(r, ui.repPrivate), 'text/csv;charset=utf-8'); },
+    goMissing: () => { e.preventDefault(); ui.tab = 'resor'; ui.onlyMissing = true; ui.cat = 'Arbete'; render(); },
+    cloudLogin, cloudLogout, cloudSync: () => cloudSync(),
+    cloudBtn: () => { if (!cloud.clientId) { ui.tab = 'data'; render(); } else if (!cloudSignedIn()) cloudLogin(); else cloudSync(); },
+    share: shareBackup, merge: () => $('#mergeIn').click(),
+    saveAs: pickSaveAs, open: pickOpen, backup: downloadBackup,
+    wipe: () => { if (confirm('Radera ALL data i webbläsaren? Din OneDrive-fil påverkas inte.')) { localStorage.removeItem('korjournal-db'); idbSet('db', null); db = emptyDB(); fileHandle = null; render(); } }
+  }; A[a]?.();
+});
+document.addEventListener('change', e => {
+  const i = e.target, id = i.id;
+  if (/^f(Car|From|To|Month|Cat|Missing|NoPh|Odo)$/.test(id)) { ui.page = 0; ui.fpage = 0; }
+  if (id === 'fSize' || id === 'fSize2') { ui.pageSize = +i.value; ui.page = 0; return render(); }
+  if (id === 'fPage' || id === 'fPage2') { ui.page = (+i.value || 1) - 1; return render(); }
+  if (id === 'fnSize' || id === 'fnSize2') { ui.fsize = +i.value; ui.fpage = 0; return render(); }
+  if (id === 'fnPage' || id === 'fnPage2') { ui.fpage = (+i.value || 1) - 1; return render(); }
+  if (id === 'fnSort') { const [k, d] = i.value.split('|'); ui.fsk = k; ui.fsd = d; ui.fpage = 0; return render(); }
+  if (id === 'fnFull') { ui.fFull = i.value; ui.fpage = 0; return render(); }
+  if (id === 'fnNoOdo') { ui.fNoOdo = i.checked; ui.fpage = 0; return render(); }
+  if (id === 'fSort') { const [k, d] = i.value.split('|'); if (k) { ui.sortKey = k; ui.sortDir = d; ui.page = 0; } return render(); }
+  if (id === 'fCar') { ui.carId = i.value; ui.selected.clear(); } else if (id === 'fFrom') ui.from = i.value; else if (id === 'fTo') ui.to = i.value;
+  else if (id === 'fMonth') { if (i.value === 'all') { ui.from = ui.to = ''; } else if (i.value) setMonth(i.value); else return; }
+  else if (id === 'fCat') ui.cat = i.value; else if (id === 'fMissing') ui.onlyMissing = i.checked; else if (id === 'repPriv') ui.repPrivate = i.checked; else if (id === 'repPh') ui.repPhotos = i.checked; else if (id === 'fNoPh') ui.noPhotos = i.checked; else if (id === 'fOdo') ui.onlyOdo = i.checked;
+  else if (id === 'elpris') { db.settings.elpris = num(i.value) || 0; changed(); return; }
+  else if (id === 'elprisStat') { db.settings.elpris = num(i.value) || 0; changed(); return render(); }
+  else if (id === 'cloudClient') { cloud.clientId = i.value.trim(); saveCloud(); updateCloudBtn(); setStatus(); return render(); }
+  else if (id === 'mergeIn') { const f = i.files[0]; if (f) f.text().then(t => { try { const r = mergeDB(db, JSON.parse(t)); changed(); render(); toast(`Sammanslagning klar: ${r.trips} resor, ${r.fills} tankningar och ${r.cars} bilar tillagda, ${r.updated} tankningar kompletterade${r.dupTrips ? `, ${r.dupTrips} resor fanns redan` : ''}.`); } catch (e) { toast('Ogiltig fil.'); } i.value = ''; }); return; }
+  else if (id === 'fileIn') { const f = i.files[0]; if (f) f.text().then(t => { try { db = migrate(JSON.parse(t)); cacheLocal(); cloudMarkDirty(); init2(); toast('Öppnade ' + f.name); } catch { toast('Ogiltig fil.'); } }); return; }
+  else return;
+  render();
+});
+document.addEventListener('input', e => { if (e.target.id === 'fnQ') { ui.fq = e.target.value; ui.fpage = 0; render(); } if (e.target.id === 'fQ') { ui.q = e.target.value; ui.page = 0; render(); } });
+
+function init2() {
+  if (!db.cars.find(c => c.id === ui.carId)) ui.carId = db.cars[0]?.id || '';
+  const last = db.trips.map(t => dateOf(t.start).slice(0, 7)).sort().pop();
+  if (!ui.from && last) setMonth(last); else if (!ui.from) setMonth(today().slice(0, 7));
+  ui.selected.clear(); render();
+}
+(async function boot() {
+  try { const s = await idbGet('db'); if (s) db = migrate(s); else { const o = localStorage.getItem('korjournal-db'); if (o) db = migrate(JSON.parse(o)); } } catch { }
+  pendingHandle = hasFS ? await idbGet('handle') : null; if (pendingHandle) fileName = pendingHandle.name;
+  $('#reconnect').onclick = reconnect; $('#reconnect').textContent = pendingHandle ? `🔗 Återanslut till ${fileName}` : '';
+  init2(); await cloudBoot();
+})();
+</script></body></html>
