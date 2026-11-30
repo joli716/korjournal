@@ -20,6 +20,7 @@ input[type=checkbox]{padding:0;width:auto}
 table.grid{border-collapse:collapse;width:100%}.grid th,.grid td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .grid th{font-size:12px;color:var(--mut);font-weight:600;background:var(--bg);position:sticky;top:0}.grid tbody tr[data-id]:hover{background:var(--w)}.grid td[data-a]{cursor:pointer}tr.bad td:first-child{box-shadow:inset 4px 0 var(--red)}tr.bad{background:color-mix(in srgb,var(--red) 8%,transparent)}.issues{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:8px}.iss{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.iss .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.printblock{display:none}
 .ro{padding:7px 9px;border:1px dashed var(--line);border-radius:7px;background:var(--bg);color:var(--mut);cursor:not-allowed;user-select:none;min-height:34px}
+.lock{display:flex;justify-content:center;padding:40px 12px}.lockcard{max-width:420px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;text-align:center;display:flex;flex-direction:column;gap:12px}.lockicon{font-size:44px}.lockcard h2{margin:0}body.locked nav,body.locked header .btn,body.locked #fileStatus{display:none!important}
 tr.clk:hover{background:var(--w)}.grid th.sortable{cursor:pointer;user-select:none;white-space:nowrap}.grid th.sortable:hover{color:var(--pri)}.pager{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;align-items:center}.btn:disabled{opacity:.4;cursor:default}
 .grid tfoot td{font-weight:700}.r{text-align:right!important}.c{text-align:center!important}small,.muted{color:var(--mut)}small{font-size:12px}
 tr.w td:first-child{box-shadow:inset 3px 0 var(--pri)}.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg)}.tag.Arbete{background:var(--w);color:var(--pri)}.miss{color:var(--red);font-size:12px}
@@ -72,7 +73,7 @@ img.th{height:34px;width:34px;object-fit:cover;border-radius:5px;margin-right:4p
  :root{--card:#fff;--line:#999;--mut:#444;--fg:#000;--bg:#eee}.rep th,.rep td,.meta td,.meta th{border-color:#888!important;color:#000!important}.rep th{background:#eee!important;position:static}.rep tr{page-break-inside:avoid}.rep thead{display:table-header-group}h3{break-after:avoid}}
 </style></head><body>
 <header><h1>🚗 Körjournal</h1><div id="fileStatus"></div><button class="btn s pri" id="cloudBtn" data-a="cloudBtn" style="display:none"></button><button class="btn" id="reconnect" style="display:none"></button><button class="btn s" data-a="open">Öppna fil</button><button class="btn s pri" data-a="saveAs">Spara som…</button></header>
-<nav><button data-t="resor">Resor</button><button data-t="tank">Tankningar</button><button data-t="rapport">Rapport</button><button data-t="stat">Statistik</button><button data-t="bilar">Bilar</button><button data-t="data">Data &amp; fil</button></nav>
+<nav><button data-t="users" id="navUsers" style="display:none">Användare</button><button data-t="resor">Resor</button><button data-t="tank">Tankningar</button><button data-t="rapport">Rapport</button><button data-t="stat">Statistik</button><button data-t="bilar">Bilar</button><button data-t="data">Data &amp; fil</button></nav>
 <main id="main"></main><dialog id="dlg"></dialog><dialog id="viewer"></dialog><div id="toast"></div>
 <input type="file" id="mergeIn" accept=".json,application/json" hidden><input type="file" id="fuelIn" accept=".csv,text/csv" hidden><input type="file" id="csvIn" accept=".csv,text/csv" hidden><input type="file" id="fileIn" accept=".json,application/json" hidden>
 <script>
@@ -87,11 +88,12 @@ const timeOf = s => (s || '').slice(11, 16);
 // Körsträcka räknas ALLTID ut: mätarställning slut − mätarställning start (värdet från Volvo-filen används inte)
 const calcDist = t => (t.odoStart != null && t.odoEnd != null && t.odoEnd >= t.odoStart) ? Math.round((t.odoEnd - t.odoStart) * 10) / 10 : 0;
 const recalcDist = d => { d.trips.forEach(t => { t.dist = calcDist(t); }); return d; };
-function emptyDB() { return { version: 1, settings: { elpris: 0 }, cars: [], trips: [], fills: [] }; }
+function emptyDB() { return { version: 1, settings: { elpris: 0 }, cars: [], trips: [], fills: [], acl: [], aclSalt: '' }; }
 function migrate(d) {
   const x = Object.assign(emptyDB(), d || {});
   x.settings = Object.assign({ elpris: 0 }, x.settings || {});
   x.cars = x.cars || []; x.trips = x.trips || []; x.fills = x.fills || [];
+  x.acl = x.acl || []; x.aclSalt = x.aclSalt || '';
   return recalcDist(x); // gäller även gammal data
 }
 
@@ -324,19 +326,21 @@ function mergeDB(db, otherRaw) {
     for (const k of Object.keys(f.photos || {})) if (!ex.photos[k]) { ex.photos[k] = f.photos[k]; upd = true; }
     if (upd) res.updated++;
   }
+  for (const u of other.acl || []) if (!db.acl.some(x => x.email.toLowerCase() === u.email.toLowerCase())) db.acl.push(u);
+  if (!db.aclSalt && other.aclSalt) db.aclSalt = other.aclSalt;
   recalcDist(db); return res;
 }
 // ===================== ONEDRIVE-SYNK (Microsoft Graph, OAuth med PKCE) =====================
 // Läser/skriver korjournal.json i appmappen (Apps/<appens namn>) i användarens OneDrive.
 // Programmet fungerar alltid lokalt först; synken lägger bara till/hämtar ändringar.
 const CLOUD_KEY = 'kj-cloud', AUTH_KEY = 'kj-auth';
-const SCOPES = 'Files.ReadWrite.AppFolder offline_access';
+const SCOPES = 'User.Read Files.ReadWrite.AppFolder offline_access';
 const AUTH = 'https://login.microsoftonline.com/consumers/oauth2/v2.0';
 const GRAPH = 'https://graph.microsoft.com/v1.0/me/drive/special/approot:/korjournal.json';
-const cloud = Object.assign({ clientId: '', access: '', refresh: '', exp: 0, etag: null, dirty: false, last: 0 },
+const cloud = Object.assign({ clientId: '', access: '', refresh: '', exp: 0, etag: null, dirty: false, last: 0, user: '', name: '', mail: '', upn: '', role: '', allowTs: 0, allowFor: '', allowRes: '' },
   (() => { try { return JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}'); } catch { return {}; } })());
 Object.assign(cloud, { ver: 0, busy: false, again: false, status: '', msg: '', timer: null });
-const saveCloud = () => { try { const { clientId, access, refresh, exp, etag, dirty, last } = cloud; localStorage.setItem(CLOUD_KEY, JSON.stringify({ clientId, access, refresh, exp, etag, dirty, last })); } catch { } };
+const saveCloud = () => { try { const { clientId, access, refresh, exp, etag, dirty, last, user, name, mail, upn, role, allowTs, allowFor, allowRes } = cloud; localStorage.setItem(CLOUD_KEY, JSON.stringify({ clientId, access, refresh, exp, etag, dirty, last, user, name, mail, upn, role, allowTs, allowFor, allowRes })); } catch { } };
 const cloudAvailable = () => /^https?:$/.test(location.protocol);
 const cloudSignedIn = () => !!(cloud.refresh || cloud.access);
 const redirectUri = () => location.origin + location.pathname.replace(/index\.html$/, '');
@@ -354,7 +358,20 @@ async function tokenRequest(params) {
   if (!r.ok) throw Object.assign(new Error(j.error_description || j.error || 'HTTP ' + r.status), { code: j.error || 'http_' + r.status });
   cloud.access = j.access_token; if (j.refresh_token) cloud.refresh = j.refresh_token; cloud.exp = Date.now() + (j.expires_in || 3600) * 1000; saveCloud();
 }
+function wipeLocal() {
+  db = emptyDB(); idbSet('db', null); fileHandle = null; fileName = ''; pendingHandle = null; idbSet('handle', null);
+  cloud.etag = null; cloud.dirty = false; saveCloud();
+}
+async function cloudIdentify() {
+  try {
+    const r = await gfetch('https://graph.microsoft.com/v1.0/me?$select=id,displayName,userPrincipalName,mail'); if (!r.ok) return;
+    const me = await r.json(), prev = cloud.user; cloud.user = me.id || ''; cloud.name = me.mail || me.userPrincipalName || me.displayName || ''; cloud.mail = (me.mail || me.userPrincipalName || '').toLowerCase(); cloud.upn = (me.userPrincipalName || '').toLowerCase();
+    if (prev && me.id && prev !== me.id) { wipeLocal(); ui.carId = ''; ui.from = ''; ui.to = ''; accessState = 'unknown'; toast('Ett annat konto loggade in – lokal data från det förra kontot rensades.'); }
+    saveCloud();
+  } catch { }
+}
 async function cloudLogin() {
+  accessState = 'unknown'; cloud.msg = '';
   if (!cloud.clientId) return toast('Fyll i klient-ID först (se guiden).');
   const { v, ch } = await pkce(), state = b64u(crypto.getRandomValues(new Uint8Array(12)));
   localStorage.setItem(AUTH_KEY, JSON.stringify({ v, state, t: Date.now() }));
@@ -367,10 +384,17 @@ async function cloudHandleRedirect() {
   let a = null; try { a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch { }
   localStorage.removeItem(AUTH_KEY); const code = p.get('code'), st = p.get('state'); clean();
   if (!a || a.state !== st) { toast('Inloggningen kunde inte verifieras – försök igen.'); return false; }
-  try { await tokenRequest({ grant_type: 'authorization_code', code, redirect_uri: redirectUri(), code_verifier: a.v }); toast('Inloggad på OneDrive.'); return true; }
+  try { await tokenRequest({ grant_type: 'authorization_code', code, redirect_uri: redirectUri(), code_verifier: a.v }); await cloudIdentify(); toast('Inloggad på OneDrive.'); return true; }
   catch (e) { toast('Inloggningen misslyckades: ' + e.message); return false; }
 }
-function cloudLogout() { Object.assign(cloud, { access: '', refresh: '', exp: 0, etag: null, dirty: false, status: '', msg: '' }); saveCloud(); setStatus(); updateCloudBtn(); render(); toast('Utloggad. Din data finns kvar i den här webbläsaren.'); }
+async function cloudLogout() {
+  if (cloud.dirty && cloudSignedIn() && navigator.onLine !== false) { try { await cloudSync(); } catch { } }
+  const msg = cloud.dirty ? 'Det finns ändringar som inte hunnit synkas till OneDrive. Loggar du ut nu raderas de från den här enheten. Logga ut ändå?'
+    : 'Logga ut? Den lokala kopian av körjournalen raderas från den här enheten (den finns kvar i OneDrive).';
+  if (!confirm(msg)) return;
+  Object.assign(cloud, { access: '', refresh: '', exp: 0, etag: null, dirty: false, status: '', msg: '', user: '', name: '', mail: '', role: '', allowTs: 0, allowFor: '', allowRes: '' }); accessState = 'unknown'; accessOpen = false; saveCloud();
+  wipeLocal(); ui.selected.clear(); ui.carId = ''; ui.from = ''; ui.to = ''; updateCloudBtn(); render(); toast('Utloggad.');
+}
 async function cloudToken(force) {
   if (!force && cloud.access && Date.now() < cloud.exp - 60000) return cloud.access;
   if (!cloud.refresh) throw authErr();
@@ -396,6 +420,8 @@ async function cloudPush(v) {
 function setCloud(status, msg = '') { cloud.status = status; cloud.msg = msg; setStatus(); updateCloudBtn(); }
 async function cloudSync() {
   if (!cloudAvailable() || !cloudSignedIn()) return;
+  if (accessState === 'unknown' || accessState === 'error') await cloudCheckAccess();
+  if (!accessOK()) return;
   if (cloud.busy) { cloud.again = true; return; }
   cloud.busy = true; setCloud('syncing');
   try {
@@ -416,7 +442,7 @@ async function cloudSync() {
     } while (cloud.again && ++guard < 5);
     cloud.last = Date.now(); setCloud('ok');
   } catch (e) {
-    if (e.auth) setCloud('signedout', e.message); else if (e instanceof TypeError || !navigator.onLine) setCloud('offline', 'Ingen anslutning – synkar när du är online igen.'); else setCloud('error', e.message);
+    if (e.auth) { setCloud('signedout', e.message); render(); } else if (e instanceof TypeError || !navigator.onLine) setCloud('offline', 'Ingen anslutning – synkar när du är online igen.'); else setCloud('error', e.message);
   } finally { cloud.busy = false; saveCloud(); setStatus(); updateCloudBtn(); }
 }
 function cloudMarkDirty() {
@@ -441,24 +467,99 @@ function cloudSectionHTML() {
   <label>Klient-ID (Application ID från Azure)<input id="cloudClient" value="${esc(cloud.clientId)}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
   <p class="muted">Omdirigerings-URI att ange i Azure (måste vara exakt likadan): <b style="user-select:all;word-break:break-all">${esc(redirectUri())}</b></p>
   <div class="bar">${cloudSignedIn() ? `<button class="btn pri" data-a="cloudSync">🔄 Synka nu</button><button class="btn" data-a="cloudLogout">Logga ut</button>` : `<button class="btn pri" data-a="cloudLogin" ${cloud.clientId ? '' : 'disabled'}>☁ Logga in med Microsoft</button>`}</div>
+  ${cloud.name ? `<p>Inloggad som <b>${esc(cloud.name)}</b></p>` : ''}
   <p class="muted">${cloudStatusHTML() || 'Fyll i klient-ID för att komma igång.'}${cloud.status === 'error' || cloud.status === 'signedout' ? '' : ''}</p>
   <p class="muted">Du behöver logga in på nytt ungefär en gång per dygn (Microsofts regel för webbappar). Ändringar du gör däremellan, även utan nät, sparas lokalt och synkas efter inloggning.</p>
   <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">`;
 }
 function setupPWA() {
   const add = (tag, attrs) => { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); document.head.appendChild(e); };
-  add('link', { rel: 'manifest', href: 'manifest.webmanifest' }); add('link', { rel: 'apple-touch-icon', href: 'icon-180.png' });
+  add('link', { rel: 'manifest', href: 'manifest.webmanifest', crossorigin: 'use-credentials' }); // behövs om sidan ligger bakom ett inloggningslås (Cloudflare Access) add('link', { rel: 'apple-touch-icon', href: 'icon-180.png' });
   add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }); add('meta', { name: 'mobile-web-app-capable', content: 'yes' });
   add('meta', { name: 'apple-mobile-web-app-title', content: 'Körjournal' });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 async function cloudBoot() {
   if (!cloudAvailable()) return; setupPWA(); updateCloudBtn();
-  const back = await cloudHandleRedirect(); if (back) ui.tab = 'data';
+  const back = await cloudHandleRedirect(); if (back) ui.tab = 'resor';
   setStatus(); render();
-  if (cloudSignedIn()) cloudSync();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cloudSignedIn()) cloudSync(); });
-  window.addEventListener('online', () => { if (cloudSignedIn()) cloudSync(); });
+  if (cloudSignedIn()) { if (!cloud.user || !cloud.mail) await cloudIdentify(); await cloudCheckAccess(); if (accessOK()) cloudSync(); }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cloudSignedIn()) cloudRecheck(); });
+  window.addEventListener('online', () => { if (cloudSignedIn()) cloudRecheck(); });
+}
+
+// ===== Inloggningskrav: ingenting visas förrän man är inloggad med Microsoft =====
+function lockHTML() {
+  const returning = /[?&]code=/.test(location.search), inNow = cloudSignedIn();
+  let body;
+  if (returning) body = '<p>Slutför inloggningen…</p>';
+  else if (inNow && accessState === 'error') body = `<p class="miss">Kunde inte kontrollera behörigheten. Kontrollera nätverket och försök igen.</p><button class="btn pri" data-a="cloudRecheck">Försök igen</button><button class="btn" data-a="cloudLogout">Logga ut</button>`;
+  else if (inNow) body = '<p>Kontrollerar behörighet…</p>';
+  else body = `<p>Logga in med ditt Microsoft-konto för att öppna körjournalen.</p>
+   ${cloud.msg ? `<p class="miss">${esc(cloud.msg)}</p>` : ''}
+   ${cloud.dirty ? '<p class="muted">Ändringar du gjort sparas lokalt och synkas när du loggat in.</p>' : ''}
+   <button class="btn pri" data-a="lockLogin">☁ Logga in med Microsoft</button>
+   <details ${cloud.clientId ? '' : 'open'}><summary class="muted">${cloud.clientId ? 'Klient-ID' : 'Första gången: fyll i klient-ID'}</summary>
+    <input id="lockClient" value="${esc(cloud.clientId)}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;margin-top:6px"></details>`;
+  return `<div class="lock"><div class="lockcard"><div class="lockicon">🚗</div><h2>Körjournal</h2>${body}</div></div>`;
+}
+
+// ===== Användarlista: bara registrerade Microsoft-adresser släpps in =====
+// Listan publiceras som users.json bredvid programmet (med SHA-256-kontrollsummor, inte e-postadresser).
+// OBS: kontrollen sker i webbläsaren och är därför ett skydd mot vanlig användning, inte ett oöverstigligt lås.
+let accessState = 'unknown', accessOpen = false;
+const cacheValid = () => cloud.allowRes === 'ok' && cloud.allowFor && cloud.allowFor === cloud.user && Date.now() - cloud.allowTs < 7 * 864e5;
+const accessOK = () => accessState === 'ok' || (accessState === 'unknown' && cacheValid());
+async function hashEmail(salt, email) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '|' + String(email).trim().toLowerCase()));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function loadUsersFile() {
+  const r = await fetch(redirectUri() + 'users.json?t=' + Date.now(), { cache: 'no-store' });
+  if (r.status === 404) return { open: true };
+  if (!r.ok) throw new Error('users.json: HTTP ' + r.status);
+  const j = await r.json(); if (!j || !Array.isArray(j.users) || !j.users.length) return { open: true };
+  return j;
+}
+async function cloudCheckAccess() {
+  if (!cloudSignedIn()) return;
+  try {
+    const f = await loadUsersFile();
+    if (f.open) { accessOpen = true; accessState = 'ok'; cloud.role = 'admin'; }
+    else {
+      accessOpen = false;
+      const cands = [...new Set([cloud.mail, cloud.upn, (cloud.name || '').toLowerCase()].filter(x => x && x.includes('@')))];
+      const hashes = await Promise.all(cands.map(e => hashEmail(f.salt || '', e))), hit = f.users.find(u => hashes.includes(u.h));
+      if (hit) { accessState = 'ok'; cloud.role = hit.role || 'user'; } else accessState = 'denied';
+    }
+    cloud.allowRes = accessState === 'ok' ? 'ok' : 'denied'; cloud.allowTs = Date.now(); cloud.allowFor = cloud.user; saveCloud();
+  } catch (e) { accessState = cacheValid() ? 'ok' : 'error'; }
+  if (accessState === 'denied') {
+    const who = cloud.mail || cloud.name || 'det här kontot';
+    Object.assign(cloud, { access: '', refresh: '', exp: 0, etag: null, dirty: false, status: '', user: '', name: '', mail: '', role: '', allowTs: 0, allowFor: '', allowRes: '', msg: `Åtkomst nekad: ${who} är inte registrerad som användare. Be administratören lägga till adressen.` });
+    saveCloud(); wipeLocal(); ui.carId = ''; ui.from = ''; ui.to = ''; accessState = 'unknown'; accessOpen = false;
+  }
+  setStatus(); updateCloudBtn(); render();
+}
+let lastRecheck = 0;
+async function cloudRecheck() {
+  if (Date.now() - lastRecheck < 60000 && accessState === 'ok') { if (accessOK()) cloudSync(); return; }
+  lastRecheck = Date.now(); await cloudCheckAccess(); if (accessOK()) cloudSync();
+}
+const canAdmin = () => cloudAvailable() && cloudSignedIn() && accessOK() && (accessOpen || cloud.role === 'admin');
+async function buildUsersFile() {
+  if (!db.aclSalt) { db.aclSalt = b64u(crypto.getRandomValues(new Uint8Array(12))); }
+  const users = await Promise.all(db.acl.map(async u => ({ h: await hashEmail(db.aclSalt, u.email), role: u.role === 'admin' ? 'admin' : 'user' })));
+  users.sort((a, b) => a.h.localeCompare(b.h)); return { v: 1, salt: db.aclSalt, users };
+}
+async function checkPublished() {
+  ui.pub = { state: 'checking' }; if (ui.tab === 'users') render();
+  try {
+    const f = await loadUsersFile(), mine = await buildUsersFile();
+    if (f.open) ui.pub = { state: mine.users.length ? 'diff' : 'none' };
+    else { const norm = x => JSON.stringify([x.salt, [...x.users].sort((a, b) => a.h.localeCompare(b.h))]); ui.pub = { state: norm(f) === norm(mine) ? 'same' : 'diff' }; }
+  } catch { ui.pub = { state: 'error' }; }
+  if (ui.tab === 'users') render();
 }
 // ===================== LAGRING (webbläsare + fil i OneDrive) =====================
 let db = emptyDB(), fileHandle = null, fileName = '', dirty = false, saveTimer = null;
@@ -745,6 +846,24 @@ function viewBilar() {
   <td class="r"><button class="btn s" data-a="editCar" data-id="${c.id}">Ändra</button></td></tr>`).join('') || `<tr><td colspan="7" class="muted c">Inga bilar ännu – lägg till din första bil för att komma igång.</td></tr>`}</tbody></table></div>`;
 }
 
+function viewUsers() {
+  const acl = db.acl, admins = acl.filter(x => x.role === 'admin').length, st = ui.pub?.state || 'idle';
+  const pubTxt = { idle: '', checking: '⏳ Kontrollerar publicerad lista…', same: '✅ Den publicerade listan är uppdaterad.', diff: '⚠ Ändringarna är <b>inte publicerade än</b>. Ladda ner users.json och ladda upp den till GitHub (se nedan).', none: 'Inga användare tillagda än.', error: '⚠ Kunde inte läsa den publicerade listan just nu.' }[st];
+  return `<div class="paper pad"><h3>👥 Användare</h3>
+  <p>Bara personer i listan kan använda programmet. De loggar in med sin Microsoft-e-post. Varje användare får sin <b>egen</b> journal i sin egen OneDrive.</p>
+  ${accessOpen ? `<div class="warn"><b>⚠ Ingen användarlista är publicerad än</b> – just nu kan <b>vem som helst</b> med ett Microsoft-konto använda programmet. Lägg till dig själv som administratör, ladda ner <i>users.json</i> och ladda upp den till GitHub.</div>` : ''}
+  <div class="tw"><table class="grid stack"><thead><tr><th>E-post</th><th>Roll</th><th>Anteckning</th><th></th></tr></thead><tbody>
+  ${acl.map((x, i) => `<tr><td>${esc(x.email)}${x.email.toLowerCase() === cloud.mail ? ' <small class="muted">(du)</small>' : ''}</td><td>${x.role === 'admin' ? 'Administratör' : 'Användare'}</td><td>${esc(x.note || '')}</td>
+    <td class="r"><button class="btn s" data-a="aclRole" data-i="${i}">Gör till ${x.role === 'admin' ? 'användare' : 'administratör'}</button> <button class="btn s danger" data-a="aclDel" data-i="${i}">Ta bort</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted c">Inga användare tillagda.</td></tr>'}
+  </tbody></table></div>
+  <div class="bar" style="margin-top:10px"><button class="btn pri" data-a="aclAdd">+ Lägg till användare</button>${cloud.mail && !acl.some(x => x.email.toLowerCase() === cloud.mail) ? `<button class="btn" data-a="aclAddMe">+ Lägg till mig (${esc(cloud.mail)})</button>` : ''}</div>
+  <h3>Publicera listan</h3>
+  <p>${pubTxt}</p>
+  <div class="bar"><button class="btn pri" data-a="aclDownload">⬇ Ladda ner users.json</button><button class="btn" data-a="aclCopy">📋 Kopiera innehållet</button><button class="btn" data-a="aclCheck">🔄 Kontrollera publicering</button></div>
+  <ol class="muted"><li>Ladda ner <b>users.json</b>.</li><li>Gå till ditt repo på GitHub → <b>Add file → Upload files</b> → dra in users.json → <b>Commit changes</b> (den ersätter den gamla).</li><li>Vänta ungefär en minut och tryck <b>Kontrollera publicering</b>.</li></ol>
+  <p class="muted">Listan i GitHub innehåller bara krypterade kontrollsummor, inte e-postadresserna. Adresserna ligger i din egen journalfil i OneDrive.<br>Skriv adressen exakt som den visas när personen loggar in (Microsoft-kontots huvudadress).<br><b>Räddning om du låser ut dig själv:</b> ta bort users.json från repot (eller ladda upp en korrekt) – utan fil är programmet öppet igen.</p></div>`;
+}
+
 function viewData() {
   return `<div class="paper pad">
   ${cloudAvailable() ? cloudSectionHTML() : ''}
@@ -761,8 +880,12 @@ function viewData() {
   <h3>Farlig zon</h3><button class="btn danger" data-a="wipe">Radera all data i den här webbläsaren</button></div>`;
 }
 
-const VIEWS = { resor: viewResor, tank: viewTank, rapport: viewRapport, stat: viewStat, bilar: viewBilar, data: viewData };
+const VIEWS = { users: viewUsers, resor: viewResor, tank: viewTank, rapport: viewRapport, stat: viewStat, bilar: viewBilar, data: viewData };
 function render() {
+  const locked = cloudAvailable() && (!cloudSignedIn() || !accessOK());
+  document.body.classList.toggle('locked', locked);
+  if (locked) { $('#main').innerHTML = lockHTML(); return; }
+  { const nu = $('#navUsers'); if (nu) nu.style.display = canAdmin() ? '' : 'none'; if (ui.tab === 'users' && !canAdmin()) ui.tab = 'resor'; }
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === ui.tab));
   const keep = document.activeElement?.id, pos = document.activeElement?.selectionStart;
   $('#main').innerHTML = VIEWS[ui.tab]();
@@ -931,6 +1054,24 @@ function showPhoto(fid, k) {
   if (!v.open) v.showModal();
 }
 
+function aclAdd(email, role, note) {
+  email = String(email || '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Ange en giltig e-postadress.');
+  if (db.acl.some(x => x.email.toLowerCase() === email)) return toast('Adressen finns redan i listan.');
+  db.acl.push({ email, role: role === 'admin' ? 'admin' : 'user', note: note || '' }); changed(); render(); checkPublished();
+}
+function aclDialog() {
+  dlg('Lägg till användare', `<label class="w2">Microsoft-e-post<input name="email" type="email" required placeholder="namn@outlook.com" autocomplete="off" autocapitalize="off"></label>
+   <label>Roll<select name="role"><option value="user">Användare</option><option value="admin">Administratör</option></select></label><label>Anteckning (valfri)<input name="note" placeholder="t.ex. namn"></label>`,
+    d => aclAdd(val(d, 'email'), val(d, 'role'), val(d, 'note')), 'Lägg till');
+}
+async function aclReady() {
+  const admins = db.acl.filter(x => x.role === 'admin').length;
+  if (!admins) { toast('Lägg till minst en administratör först.'); return null; }
+  if (cloud.mail && !db.acl.some(x => x.email.toLowerCase() === cloud.mail) && !confirm(`Din egen adress (${cloud.mail}) finns inte i listan. Publicerar du den låser du ut dig själv. Fortsätt ändå?`)) return null;
+  const f = await buildUsersFile(); changed(); return f;
+}
+
 function odoCheckDialog() {
   const list = odoIssues(db, ui.carId); ui.odoList = list;
   if (!list.length) return dlg('Kontroll av mätarställning', '<p class="w2">✅ Alla resor hänger ihop: slutet på varje resa är samma som starten på nästa.</p>', null, null, '', 'Stäng');
@@ -948,7 +1089,7 @@ function bulkPurpose() {
 // ===================== HÄNDELSER =====================
 document.addEventListener('click', e => {
   const sel = e.target.closest('[data-sel]'); if (sel) { sel.checked ? ui.selected.add(sel.dataset.sel) : ui.selected.delete(sel.dataset.sel); return render(); }
-  const nav = e.target.closest('nav button'); if (nav) { ui.tab = nav.dataset.t; return render(); }
+  const nav = e.target.closest('nav button'); if (nav) { ui.tab = nav.dataset.t; render(); if (ui.tab === 'users') checkPublished(); return; }
   const el = e.target.closest('[data-a]'); if (!el) return; const a = el.dataset.a, id = el.dataset.id;
   const A = {
     newTrip: () => tripDialog(), editTrip: () => tripDialog(db.trips.find(t => t.id === id)), importCsv: importDialog,
@@ -971,6 +1112,15 @@ document.addEventListener('click', e => {
     repCsv: () => { const r = buildReport(db, ui.carId, ui.from, ui.to); if (r.gaps.length) return toast('Rätta avvikelserna i mätarställningen först.'); download(`korjournal-${r.car.reg}-${ui.from}_${ui.to}.csv`, reportCSV(r, ui.repPrivate), 'text/csv;charset=utf-8'); },
     goMissing: () => { e.preventDefault(); ui.tab = 'resor'; ui.onlyMissing = true; ui.cat = 'Arbete'; render(); },
     cloudLogin, cloudLogout, cloudSync: () => cloudSync(),
+    cloudRecheck: () => cloudRecheck(),
+    aclAdd: () => aclDialog(),
+    aclAddMe: () => aclAdd(cloud.mail, db.acl.length ? 'user' : 'admin', ''),
+    aclRole: () => { const x = db.acl[+el.dataset.i]; if (x.role === 'admin' && db.acl.filter(y => y.role === 'admin').length < 2) return toast('Det måste finnas minst en administratör.'); x.role = x.role === 'admin' ? 'user' : 'admin'; changed(); render(); checkPublished(); },
+    aclDel: () => { const x = db.acl[+el.dataset.i]; if (x.role === 'admin' && db.acl.filter(y => y.role === 'admin').length < 2) return toast('Du kan inte ta bort den sista administratören.'); if (!confirm(`Ta bort ${x.email}?` + (x.email.toLowerCase() === cloud.mail ? ' Det är du själv – du kan låsa ut dig om listan publiceras.' : ''))) return; db.acl.splice(+el.dataset.i, 1); changed(); render(); checkPublished(); },
+    aclCheck: () => checkPublished(),
+    aclDownload: async () => { const f = await aclReady(); if (f) { download('users.json', JSON.stringify(f, null, 1)); toast('Ladda upp users.json till GitHub (se stegen nedan).'); } },
+    aclCopy: async () => { const f = await aclReady(); if (f) { try { await navigator.clipboard.writeText(JSON.stringify(f, null, 1)); toast('Kopierat.'); } catch { toast('Kunde inte kopiera – använd Ladda ner i stället.'); } } },
+    lockLogin: () => { const v = $('#lockClient')?.value.trim(); if (v) { cloud.clientId = v; saveCloud(); } cloudLogin(); },
     cloudBtn: () => { if (!cloud.clientId) { ui.tab = 'data'; render(); } else if (!cloudSignedIn()) cloudLogin(); else cloudSync(); },
     share: shareBackup, merge: () => $('#mergeIn').click(),
     saveAs: pickSaveAs, open: pickOpen, backup: downloadBackup,
