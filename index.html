@@ -555,7 +555,9 @@ async function buildUsersFile() {
 async function checkPublished() {
   ui.pub = { state: 'checking' }; if (ui.tab === 'users') render();
   try {
-    const f = await loadUsersFile(), mine = await buildUsersFile();
+    const f = await loadUsersFile(), mine = await buildUsersFile(), wasOpen = accessOpen;
+    accessOpen = !!f.open; // håll den gula rutan i takt med den publicerade listan
+    if (wasOpen && !f.open && cloudSignedIn()) await cloudCheckAccess(); // listan har just publicerats: kontrollera att du själv finns med
     if (f.open) ui.pub = { state: mine.users.length ? 'diff' : 'none' };
     else { const norm = x => JSON.stringify([x.salt, [...x.users].sort((a, b) => a.h.localeCompare(b.h))]); ui.pub = { state: norm(f) === norm(mine) ? 'same' : 'diff' }; }
   } catch { ui.pub = { state: 'error' }; }
